@@ -15,20 +15,20 @@ f = [0,1,0;1,-4,1;0,1,0];
 
 
 
-n_basis = 15;
+n_basis_global = 5;
 %% global fit
 N = size(gr,1);
-X_1 = zeros(N,n_basis);
-X_2 = zeros(N,n_basis);
+X_1 = zeros(N,n_basis_global);
+X_2 = zeros(N,n_basis_global);
 x = linspace(0,1,N);
 y = linspace(0,1,N);
-tprod = zeros(N,n_basis^2);
-for j=1:n_basis
+tprod = zeros(N,n_basis_global^2);
+for j=1:n_basis_global
   X_1(:,j) = chebyshev(j-1,x);
   X_2(:,j) = chebyshev(j-1,y);
 endfor
-for i=1:n_basis
-  for j=1:n_basis
+for i=1:n_basis_global
+  for j=1:n_basis_global
     col = n_basis*(i-1) + j;
     tprod(:,col) = X_1(:,i).*X_2(:,j);
  endfor
@@ -37,7 +37,7 @@ c = tprod \ gr_scaled;
 fit_global = tprod*c;
 
 
-
+n_basis = 7;
 tile_size = 128;
 tile_x = size(gr,1)/tile_size;
 N = tile_size;
@@ -78,7 +78,7 @@ imshow(gr_scaled);
 title("Grayscale image");
 subplot(1,3,2)
 imshow(fit_global);
-title("Global fit");
+title(sprintf("Global fit Deg: %d",n_basis_global));
 fits = permute(fits,[1 3 2 4]);
 fits = reshape(fits,512,512);
 if (use_filter==1)
@@ -86,19 +86,22 @@ if (use_filter==1)
   box_fil = ones(8,8)./64;
   gaussian = 1/16 .*[1, 2, 1; 2, 4, 2; 1, 2, 1];
   fits = conv2(fits,box_fil,"same");
-  %fits = conv2(fits,sharp,"same");
+  fits = conv2(fits,sharp,"same");
   fits = conv2(fits,gaussian,"same");
   end
 subplot(1,3,3)
 imshow(fits);
-title(sprintf("Tiled chebyshev deg %d fit",n_basis));
-print(fig, sprintf('figures/image_ls_deg_%d_filter_%d',n_basis,use_filter),'-dpng','-r300');
+title(sprintf("Tiled chebyshev deg %d fit \n Filterered: %d",n_basis,use_filter));
+print(fig, sprintf('figures/image_ls_deg_%d_filter_%d',...
+n_basis,use_filter),'-dpng','-r300');
+%close fig;
 
 
 
 
-
-
+%alpha = 0.25;
+%combo = alpha.*fit_global + (1-alpha).*fits;
+%imshow(combo);
 
 
 %gr_scaled_filtered = conv2(gr_scaled,f,'same');
