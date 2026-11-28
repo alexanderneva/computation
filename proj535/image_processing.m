@@ -69,7 +69,7 @@ for i=1:4
     fits(:,:,i,j) = imfit;
   end
 end
-
+use_filter = 1;
 fig = figure('Units', 'inches', 'Position', [1, 1, 10, 5.2], 'Color', 'w');
 set(fig, 'PaperPositionMode', 'auto');
 subplot(1,3,1)
@@ -81,10 +81,18 @@ imshow(fit_global);
 title("Global fit");
 fits = permute(fits,[1 3 2 4]);
 fits = reshape(fits,512,512);
+if (use_filter==1)
+  sharp = [0,-1,0,-1,5,-1,0,-1,0];
+  box_fil = ones(8,8)./64;
+  gaussian = 1/16 .*[1, 2, 1; 2, 4, 2; 1, 2, 1];
+  fits = conv2(fits,box_fil,"same");
+  %fits = conv2(fits,sharp,"same");
+  fits = conv2(fits,gaussian,"same");
+  end
 subplot(1,3,3)
 imshow(fits);
 title(sprintf("Tiled chebyshev deg %d fit",n_basis));
-print(fig, sprintf('figures/image_ls_%d',n_basis),'-dpng','-r300');
+print(fig, sprintf('figures/image_ls_deg_%d_filter_%d',n_basis,use_filter),'-dpng','-r300');
 
 
 
