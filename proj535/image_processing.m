@@ -36,9 +36,9 @@ endfor
 c = tprod \ gr_scaled;
 fit_global = tprod*c;
 
-
-n_basis = 15;
-tile_size = 32;
+add_noise = 0; alpha = 0.25;
+n_basis = 3;
+tile_size = 8;
 tile_x = size(gr,1)/tile_size;
 N = tile_size;
 tprod = zeros(N,n_basis^2);
@@ -57,6 +57,10 @@ for i=1:n_basis
  endfor
 endfor
 
+if add_noise ==1
+  gr_scaled = gr_scaled + alpha.*randn(size(gr_scaled));
+end
+
 fl = reshape(gr_scaled, tile_size,tile_x,tile_size,tile_x);
 fl = permute(fl,[1 3 2 4]);
 %fl = reshape(fl,128,128,16);
@@ -64,8 +68,12 @@ fl = permute(fl,[1 3 2 4]);
 fits = zeros(tile_size,tile_size,tile_x,tile_x);
 for i=1:tile_x
   for j=1:tile_x
-    c = tprod \ fl(:,:,i,j);
+    %c = tprod \ fl(:,:,i,j);
+    [Q,R] = qr(tprod);
+    c = R \ (inv(Q)*fl(:,:,i,j));
     imfit = tprod*c;
+%    gaussian = 1/16 .*[1, 2, 1; 2, 4, 2; 1, 2, 1];
+    conv2(imfit,gaussian,"same");
     fits(:,:,i,j) = imfit;
   end
 end
@@ -98,6 +106,8 @@ print(fig, sprintf('figures/image_deg_%d_tile_%d_filter_%d',...
 n_basis,tile_size,use_filter),'-dpng','-r300');
 %close fig;
 
+disp(sum(rmse(fits,gr_scaled)));
+disp(norm(c));
 
 
 
