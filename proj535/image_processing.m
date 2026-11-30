@@ -12,21 +12,32 @@ f = [0,1,0;1,-4,1;0,1,0];
 %subplot(2,2,3);
 %imshow(conv2(gr,f));
 
+chebyshev_nodes = 0;
 
 
 
-n_basis_global = 5;
+
+
+
+n_basis_global = 3;
 %% global fit
 N = size(gr,1);
 X_1 = zeros(N,n_basis_global);
 X_2 = zeros(N,n_basis_global);
+if (chebyshev_nodes==1)
+  k = (0:N-1)';
+  theta = (2*k+1)*pi/(2*N);
+  x = cos(theta);
+end
 x = linspace(0,1,N);
-y = linspace(0,1,N);
+%y = linspace(0,1,N);
 tprod = zeros(N,n_basis_global^2);
 for j=1:n_basis_global
   X_1(:,j) = chebyshev(j-1,x);
-  X_2(:,j) = chebyshev(j-1,y);
+  X_2(:,j) = chebyshev(j-1,x);
 endfor
+X_1(:,1) = X_1(:,1)/sqrt(N);
+X_1(:,2:end) = X_1(:,2:end)/sqrt(N/2);
 for i=1:n_basis_global
   for j=1:n_basis_global
     col = n_basis_global*(i-1) + j;
@@ -37,19 +48,29 @@ c = tprod \ gr_scaled;
 fit_global = tprod*c;
 
 add_noise = 0; alpha = 0.25;
-n_basis = 3;
-tile_size = 8;
+n_basis = 5;
+tile_size = 16;
 tile_x = size(gr,1)/tile_size;
 N = tile_size;
+x = linspace(0,1,N);
+if (chebyshev_nodes==1)
+  k = (0:N-1)';
+  theta = (2*k+1)*pi/(2*N);
+  x = cos(theta);
+end
 tprod = zeros(N,n_basis^2);
 X_1 = zeros(N,n_basis);
 X_2 = zeros(N,n_basis);
-x = linspace(0,1,N);
-y = linspace(0,1,N);
+%y = linspace(0,1,N);
+%k = (0:N-1)';
+%theta = (2*k+1)*pi/(2*N);
+%x = cos(theta);
 for j=1:n_basis
   X_1(:,j) = chebyshev(j-1,x);
-  X_2(:,j) = chebyshev(j-1,y);
+  X_2(:,j) = chebyshev(j-1,x);
 endfor
+X_1(:,1) = X_1(:,1)/sqrt(N);
+X_1(:,2:end) = X_1(:,2:end)/sqrt(N/2);
 for i=1:n_basis
   for j=1:n_basis
     col = n_basis*(i-1) + j;
@@ -68,12 +89,14 @@ fl = permute(fl,[1 3 2 4]);
 fits = zeros(tile_size,tile_size,tile_x,tile_x);
 for i=1:tile_x
   for j=1:tile_x
-    %c = tprod \ fl(:,:,i,j);
+    %c = X_1'*fl(:,:,i,j)*X_1;
+    %imfit = X_1*c*X_1';
+    c = tprod \ fl(:,:,i,j);
     [Q,R] = qr(tprod);
     c = R \ (inv(Q)*fl(:,:,i,j));
     imfit = tprod*c;
 %    gaussian = 1/16 .*[1, 2, 1; 2, 4, 2; 1, 2, 1];
-    conv2(imfit,gaussian,"same");
+%    conv2(imfit,gaussian,"same");
     fits(:,:,i,j) = imfit;
   end
 end
@@ -99,11 +122,12 @@ if (use_filter==1)
   end
 subplot(1,3,3)
 imshow((fits+1)./2);
-title(sprintf("Tiled chebyshev deg %d tile size %d \n Filterered: %d",...
+title(...
+sprintf("Tiled chebyshev deg %d tile size %d \n Filterered: %d \n Chebyshev Nodes: %d",...
 n_basis,...
-tile_size,use_filter));
-print(fig, sprintf('figures/image_deg_%d_tile_%d_filter_%d',...
-n_basis,tile_size,use_filter),'-dpng','-r300');
+tile_size,use_filter,chebyshev_nodes));
+print(fig, sprintf('figures/image_deg_%d_tile_%d_filter_%d_nodes_%d',...
+n_basis,tile_size,use_filter,chebyshev_nodes),'-dpng','-r300');
 %close fig;
 
 disp(sum(rmse(fits,gr_scaled)));
