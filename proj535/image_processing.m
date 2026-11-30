@@ -1,6 +1,6 @@
 im = imread('misc/house.tiff');
 gr = rgb2gray(im);
-gr_scaled = double(gr)/255.;
+gr_scaled = 2*double(gr)/255.-1;
 %fig = figure();
 %subplot(2,2,1);
 %imshow(im);
@@ -29,7 +29,7 @@ for j=1:n_basis_global
 endfor
 for i=1:n_basis_global
   for j=1:n_basis_global
-    col = n_basis*(i-1) + j;
+    col = n_basis_global*(i-1) + j;
     tprod(:,col) = X_1(:,i).*X_2(:,j);
  endfor
 endfor
@@ -37,8 +37,8 @@ c = tprod \ gr_scaled;
 fit_global = tprod*c;
 
 
-n_basis = 7;
-tile_size = 128;
+n_basis = 15;
+tile_size = 32;
 tile_x = size(gr,1)/tile_size;
 N = tile_size;
 tprod = zeros(N,n_basis^2);
@@ -62,22 +62,22 @@ fl = permute(fl,[1 3 2 4]);
 %fl = reshape(fl,128,128,16);
 
 fits = zeros(tile_size,tile_size,tile_x,tile_x);
-for i=1:4
-  for j=1:4
+for i=1:tile_x
+  for j=1:tile_x
     c = tprod \ fl(:,:,i,j);
     imfit = tprod*c;
     fits(:,:,i,j) = imfit;
   end
 end
-use_filter = 1;
+use_filter = 0;
 fig = figure('Units', 'inches', 'Position', [1, 1, 10, 5.2], 'Color', 'w');
 set(fig, 'PaperPositionMode', 'auto');
 subplot(1,3,1)
 hold on;
-imshow(gr_scaled);
+imshow((gr_scaled+1)./2);
 title("Grayscale image");
 subplot(1,3,2)
-imshow(fit_global);
+imshow((fit_global+1)./2);
 title(sprintf("Global fit Deg: %d",n_basis_global));
 fits = permute(fits,[1 3 2 4]);
 fits = reshape(fits,512,512);
@@ -90,10 +90,12 @@ if (use_filter==1)
   fits = conv2(fits,gaussian,"same");
   end
 subplot(1,3,3)
-imshow(fits);
-title(sprintf("Tiled chebyshev deg %d fit \n Filterered: %d",n_basis,use_filter));
-print(fig, sprintf('figures/image_ls_deg_%d_filter_%d',...
-n_basis,use_filter),'-dpng','-r300');
+imshow((fits+1)./2);
+title(sprintf("Tiled chebyshev deg %d tile size %d \n Filterered: %d",...
+n_basis,...
+tile_size,use_filter));
+print(fig, sprintf('figures/image_deg_%d_tile_%d_filter_%d',...
+n_basis,tile_size,use_filter),'-dpng','-r300');
 %close fig;
 
 
