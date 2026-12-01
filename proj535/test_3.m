@@ -1,12 +1,12 @@
-N = 1000;
-n_basis =3;
+N = 50;
+n_basis =10;
 x = randn(N,2);
 xmin = min(x, [], 1);
 xmax = max(x, [], 1);
 
 x_scaled = 2 .* (x - xmin) ./ (xmax - xmin) - 1;
-t_1 = linspace(min(x(:,1)),max(x(:,1)),N/25);
-t_2 = linspace(min(x(:,2)),max(x(:,2)),N/25);
+t_1 = linspace(min(x(:,1)),max(x(:,1)),N);
+t_2 = linspace(min(x(:,2)),max(x(:,2)),N);
 t1_scaled = 2 .* (t_1 - xmin(1)) ./ (xmax(1) - xmin(1)) - 1;
 t2_scaled = 2 .* (t_2 - xmin(2)) ./ (xmax(2) - xmin(2)) - 1;
 x = x_scaled;
@@ -23,7 +23,7 @@ for j=1:n_basis
   X_2(:,j) = legendr(j-1,x(:,2));
   H1(:,j) = legendr(j-1,U(:));
   H2(:,j) = legendr(j-1,V(:));
-endfor
+end
 X = [X_1,X_2(:,2:end)];
 sol = X\ y;
 
@@ -31,7 +31,7 @@ z = H1*sol(1:n_basis) + H2(:,2:n_basis)*sol(n_basis+1:end);
 scatter3(x(:,1),x(:,2),y,'.');
 zlabel("y");
 hold on;
-%surf(t1_scaled,t2_scaled,reshape(z,size(U)));
+surf(t1_scaled,t2_scaled,reshape(z,size(U)));
 tprod = zeros(N,n_basis*2);
 
 for i=1:n_basis

@@ -1,4 +1,5 @@
-name = '4.2.03';
+%name = '4.2.03';
+name = 'house';
 im = imread(sprintf('misc/%s.tiff',name));
 gr = rgb2gray(im);
 gr_scaled = 2*double(gr)/255.-1;
@@ -14,43 +15,39 @@ f = [0,1,0;1,-4,1;0,1,0];
 %imshow(conv2(gr,f));
 
 chebyshev_nodes = 1;
+full_kron = 0;
 
 
 
 
 
-
-n_basis_global = 3;
+n_basis_global = 10;
 %% global fit
 N = size(gr,1);
 X_1 = zeros(N,n_basis_global);
 X_2 = zeros(N,n_basis_global);
+x = linspace(-1,1,N);
 if (chebyshev_nodes==1)
   k = (0:N-1)';
   theta = (2*k+1)*pi/(2*N);
   x = cos(theta);
 end
-x = linspace(0,1,N);
 %y = linspace(0,1,N);
 tprod = zeros(N,n_basis_global^2);
 for j=1:n_basis_global
   X_1(:,j) = chebyshev(j-1,x);
   X_2(:,j) = chebyshev(j-1,x);
-endfor
+end
 X_1(:,1) = X_1(:,1)/sqrt(N);
 X_1(:,2:end) = X_1(:,2:end)/sqrt(N/2);
-for i=1:n_basis_global
-  for j=1:n_basis_global
-    col = n_basis_global*(i-1) + j;
-    tprod(:,col) = X_1(:,i).*X_2(:,j);
- endfor
-endfor
-c = tprod \ gr_scaled;
+tprod = kron(X_1,X_1);
+c = tprod \ gr_scaled(:);
 fit_global = tprod*c;
+fit_global = reshape(fit_global,N,N);
 
 add_noise = 0; alpha = 0.2;
 n_basis = 8;
-tile_size = 16;
+tile_size = 64;
 tile_x = size(gr,1)/tile_size;
 N = tile_size;
 x = linspace(0,1,N);
@@ -69,15 +66,21 @@ X_2 = zeros(N,n_basis);
 for j=1:n_basis
   X_1(:,j) = chebyshev(j-1,x);
   X_2(:,j) = chebyshev(j-1,x);
-endfor
+end
 X_1(:,1) = X_1(:,1)/sqrt(N);
 X_1(:,2:end) = X_1(:,2:end)/sqrt(N/2);
-for i=1:n_basis
-  for j=1:n_basis
-    col = n_basis*(i-1) + j;
-    tprod(:,col) = X_1(:,i).*X_2(:,j);
- end
-end
+
+if (full_kron==1)
+  tprod = kron(X_1,X_1);
+else
+  for i=1:n_basis
+    for j=1:n_basis
+      col = n_basis*(i-1) + j;
+      tprod(:,col) = X_1(:,i).*X_1(:,j);
+    end
+  end
+endif
+
 
 if add_noise ==1
   gr_scaled = gr_scaled + alpha.*randn(size(gr_scaled));
@@ -90,12 +93,23 @@ fl = permute(fl,[1 3 2 4]);
 fits = zeros(tile_size,tile_size,tile_x,tile_x);
 for i=1:tile_x
   for j=1:tile_x
-    c = X_1'*fl(:,:,i,j)*X_1;
-    imfit = X_1*c*X_1';
-    %c = tprod \ fl(:,:,i,j);
+    if (chebyshev_nodes==1)
+      c = X_1'*fl(:,:,i,j)*X_1;
+      imfit = X_1*c*X_1';
+    elseif (full_kron==1)
+      c = tprod \ (fl(:,:,i,j)(:));
+      imfit = tprod*c;
+      imfit = reshape(imfit,tile_size,tile_size);
+    else
+      [Q,R] = qr(tprod);
+      c = R \ (inv(Q)*fl(:,:,i,j));
+    end
+
+    %% exploiting orthogonality of X_1
+    %% full kronecker
+    %%%row wise product
     %[Q,R] = qr(tprod);
-    %c = R \ (inv(Q)*fl(:,:,i,j));
-    %imfit = tprod*c;
+    %c = R \ (inv(Q)*fl(:,:,i,j)(:));
 %    gaussian = 1/16 .*[1, 2, 1; 2, 4, 2; 1, 2, 1];
 %    conv2(imfit,gaussian,"same");
     fits(:,:,i,j) = imfit;
