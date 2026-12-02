@@ -1,0 +1,56 @@
+\documentclass{beamer}
+\usetheme{Madrid}
+\usecolortheme{seagull}
+\input{preamble.tex}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{subfig}
+\usepackage{mwe}
+\usepackage[style=authoryear, backend=bibtex]{biblatex}
+\addbibresource{references.bib}
+\definecolor{matlabblue}{RGB}{0, 91, 150}
+\definecolor{matlabgray}{RGB}{240, 240, 240}
+
+\lstdefinestyle{matlab}{
+    language=octave,
+    backgroundcolor=\color{matlabblue},
+    basicstyle=\ttfamily\scriptsize,
+    keywordstyle=\color{matlabgrey}\bfseries,
+    commentstyle=\itshape\color{gray},
+    showstringspaces=false,
+    frame=single,
+    numbers=left,
+    numberstyle=\tiny,
+    tabsize=2
+}
+
+\setbeamertemplate{frame footer}{}
+\AtBeginSection[]{
+  \begin{frame}[c, noframenumbering]
+    \sectionpage
+  \end{frame}
+}
+%\usepackage{bibtex} % biblatex
+%\addbibresource{references.bib} % reference file
+% \usepackage{unicode-math}
+% \setmainfont{sTIX Two Text}
+% \setmathfont{sTIX Two Math}
+
+\title{Project}
+\subtitle{MATH 535}
+\author{Alexander Shulhan}
+\begin{document}
+\maketitle
+\section[allowframebreaks]{Background and Tools}
+\begin{frame}
+\end{frame}
+\begin{frame}{Questions}
+\end{frame}
+\section{Conclusion}
+
+\begin{frame}{References}
+  \printbibliography
+\end{frame}
+\end{document}

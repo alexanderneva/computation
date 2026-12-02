@@ -47,7 +47,7 @@ fit_global = reshape(fit_global,N,N);
 
 add_noise = 0; alpha = 0.2;
 n_basis = 8;
-tile_size = 32;
+tile_size = 16;
 tile_x = size(gr,1)/tile_size;
 N = tile_size;
 x = linspace(-1,1,N);
@@ -103,6 +103,7 @@ for i=1:tile_x
     else
       [Q,R] = qr(tprod);
       c = R \ (Q'*fl(:,:,i,j));
+      imfit = R*c;
     end
 
     %% exploiting orthogonality of X_1
@@ -138,7 +139,8 @@ fits = permute(fits,[1 3 2 4]);
 fits = reshape(fits,512,512);
 %subplot(1,3,3)
 %imshow((fits+1)./2);
-montage(([gr_scaled,fits]+1)./2);
+I = montage([gr_scaled,fits],"DisplayRange",[]);
+imwrite(mat2gray(fits),"test.png", "Quality",75);
 title(...
 sprintf("Tiled chebyshev deg %d tile size %d \n Filterered: %d \n Chebyshev Nodes: %d",...
 n_basis,...
