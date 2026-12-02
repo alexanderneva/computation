@@ -10,3 +10,20 @@ wheels/
 .venv
 
 octave-workspace
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.synctex(busy)
+*.fmt
+*.fot
+*.cb
+*.cb2
+*.bbl
+*.blg
+*main-blx.bib
