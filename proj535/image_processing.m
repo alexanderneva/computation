@@ -14,8 +14,8 @@ f = [0,1,0;1,-4,1;0,1,0];
 %subplot(2,2,3);
 %imshow(conv2(gr,f));
 
-chebyshev_nodes = 1;
-full_kron = 0;
+chebyshev_nodes = 0;
+full_kron = 1;
 
 
 
@@ -47,10 +47,10 @@ fit_global = reshape(fit_global,N,N);
 
 add_noise = 0; alpha = 0.2;
 n_basis = 8;
-tile_size = 64;
+tile_size = 32;
 tile_x = size(gr,1)/tile_size;
 N = tile_size;
-x = linspace(0,1,N);
+x = linspace(-1,1,N);
 if (chebyshev_nodes==1)
   k = (0:N-1)';
   theta = (2*k+1)*pi/(2*N);
@@ -102,7 +102,7 @@ for i=1:tile_x
       imfit = reshape(imfit,tile_size,tile_size);
     else
       [Q,R] = qr(tprod);
-      c = R \ (inv(Q)*fl(:,:,i,j));
+      c = R \ (Q'*fl(:,:,i,j));
     end
 
     %% exploiting orthogonality of X_1
@@ -118,15 +118,7 @@ end
 use_filter = 0;
 fig = figure('Units', 'inches', 'Position', [1, 1, 10, 5.2], 'Color', 'w');
 set(fig, 'PaperPositionMode', 'auto');
-subplot(1,3,1)
-hold on;
-imshow((gr_scaled+1)./2);
-title("Grayscale image");
-subplot(1,3,2)
-imshow((fit_global+1)./2);
-title(sprintf("Global fit Deg: %d",n_basis_global));
-fits = permute(fits,[1 3 2 4]);
-fits = reshape(fits,512,512);
+
 if (use_filter==1)
   sharp = [0,-1,0,-1,5,-1,0,-1,0];
   box_fil = ones(8,8)./64;
@@ -134,14 +126,24 @@ if (use_filter==1)
   fits = conv2(fits,box_fil,"same");
   fits = conv2(fits,sharp,"same");
   fits = conv2(fits,gaussian,"same");
-  end
-subplot(1,3,3)
-imshow((fits+1)./2);
+end
+%subplot(1,3,1)
+%hold on;
+%imshow((gr_scaled+1)./2);
+%title("Grayscale image");
+%subplot(1,3,2)
+%imshow((fit_global+1)./2);
+%title(sprintf("Global fit Deg: %d",n_basis_global));
+fits = permute(fits,[1 3 2 4]);
+fits = reshape(fits,512,512);
+%subplot(1,3,3)
+%imshow((fits+1)./2);
+montage(([gr_scaled,fits]+1)./2);
 title(...
 sprintf("Tiled chebyshev deg %d tile size %d \n Filterered: %d \n Chebyshev Nodes: %d",...
 n_basis,...
 tile_size,use_filter,chebyshev_nodes));
-print(fig, sprintf('figures/image_%s_deg_%d_tile_%d_filter_%d_nodes_%d',...
+print(fig, sprintf('figures/image_%s_deg_%d_tile_%d_filter_%d_nodes_%d.png',...
 name,n_basis,tile_size,use_filter,chebyshev_nodes),'-dpng','-r300');
 %close fig;
 %title(sprintf("Picture %s",name), "FontSize", 14, "FontWeight", "bold");
