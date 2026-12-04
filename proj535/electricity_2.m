@@ -45,15 +45,15 @@ data_s = data(1:factor:end);
 T = fft(dataday);
 phases = imag(T);
 L = log(abs(T)+eps);
-hold on;
-subplot(2,1,1)
-plot(L);
+%hold on;
+%subplot(2,1,1)
+%plot(L);
 lam = 10;
 L(L>lam)=lam;
-subplot(2,1,2)
-plot(L);
-title(sprintf('Hard Thresholded lam = %d',lam));
-hold off;
+%subplot(2,1,2)
+%plot(L);
+%title(sprintf('Hard Thresholded lam = %d',lam));
+%hold off;
 datahard = real(ifft(exp(L).*exp(1i*phases)))+mean(data);
 threshold = 0;
 use_filter = 1;
@@ -67,7 +67,7 @@ endif
 fig = figure();
 set(fig, 'PaperUnits', 'inches', 'PaperPosition', [0 0 10 12]);
 colors = lines(3);
-order = 7;
+order = 5;
 hold on;
 for i=1:3
     plot(tday(:,i),data(:,i),'Color',colors(i,:));

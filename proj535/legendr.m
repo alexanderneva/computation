@@ -1,6 +1,6 @@
 function P = legendr (n,x)
   if (n==0)
-    P = 1;
+    P=ones(numel(x),1);
   elseif (n==1)
     P = x;
   else

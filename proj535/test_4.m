@@ -25,9 +25,12 @@ fit = tprod*c;
 
 fit = (xmax-xmin).*(fit + 1)./2 + xmin;
 
-plot(t,X(:,1));
-hold on ;
-plot(t,fit(:,1));
+%plot(t,X(:,1));
+%hold on ;
+%plot(t,fit(:,1));
+
+
+
 
 
 

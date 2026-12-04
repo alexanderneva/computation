@@ -14,8 +14,8 @@ f = [0,1,0;1,-4,1;0,1,0];
 %subplot(2,2,3);
 %imshow(conv2(gr,f));
 
-chebyshev_nodes = 0;
-full_kron = 1;
+chebyshev_nodes = 1;
+full_kron = 0;
 
 
 
@@ -47,10 +47,10 @@ fit_global = reshape(fit_global,N,N);
 
 add_noise = 0; alpha = 0.2;
 n_basis = 8;
-tile_size = 16;
+tile_size = 32;
 tile_x = size(gr,1)/tile_size;
 N = tile_size;
-x = linspace(-1,1,N);
+x = linspace(0,1,N);
 if (chebyshev_nodes==1)
   k = (0:N-1)';
   theta = (2*k+1)*pi/(2*N);

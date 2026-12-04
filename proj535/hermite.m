@@ -1,7 +1,7 @@
 function P = hermite (n,x)
   P = 0;
   if (n==0)
-    P=1;
+    P=ones(numel(x),1);
   elseif (n==1)
     P = 2*x;
   else
