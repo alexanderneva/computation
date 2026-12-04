@@ -44,9 +44,34 @@
 \begin{document}
 \maketitle
 \section[allowframebreaks]{Background and Tools}
-\begin{frame}
+\begin{frame}{Warm Up}
 \end{frame}
 \begin{frame}{Questions}
+  \begin{block}{
+  How well can orthogonal polynomials do in the regression problem?}
+  \begin{itemize}
+    \begin{enumerate}
+      \item $R^2$
+      \item MSE
+      \item PSNR
+      \item Compression Ratio
+    \end{enumerate}
+  \item can we save on bytes by storing the coefficients, and finding a computationally convenient way to store a standardized Chebyshev design matrix?
+  \item We are performing local tiling, what solutions are there to remove the tiling artifacts?
+  \end{itemize}
+\end{block}
+\end{frame}
+\section{Theory}
+\begin{frame}{Least Squares}
+\end{frame}
+\begin{frame}{Chebyshev Polynomials}
+\end{frame}
+\begin{frame}{Chebyshev Nodes}
+\end{frame}
+\begin{frame}{TPR}
+  \begin{block}{Tensor Product Regression}
+    Fix an image $Y\in\R^{n\times n}$. Let $X$ be an $N\times\text{deg}$ vandermonde matrix with columns populated by Chebyshev polynomials $T_n$ evaluated on the non-uniform grid $\Delta_C$.
+  \end{block}
 \end{frame}
 \section{Conclusion}
 

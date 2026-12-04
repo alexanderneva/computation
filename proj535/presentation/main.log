@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2025) (preloaded format=pdflatex 2026.3.14)  2 DEC 2026 00:05
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2025) (preloaded format=pdflatex 2026.3.14)  3 DEC 2026 20:53
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -1085,15 +1085,49 @@ Package biblatex Info: Reference segment=0 on input line 44.
 
 ] [3
 
-] [4
+]
+
+./main.tex:63: LaTeX Error: Something's wrong--perhaps a missing \item.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.63 \end{frame}
+                
+Try typing  <return>  to proceed.
+If that doesn't work, type  X <return>  to quit.
+
+LaTeX Font Info:    Trying to load font information for U+msa on input line 63.
+(/opt/texlive/2025/texmf-dist/tex/latex/amsfonts/umsa.fd
+File: umsa.fd 2013/01/14 v3.01 AMS symbols A
+)
+LaTeX Font Info:    Trying to load font information for U+msb on input line 63.
+ (/opt/texlive/2025/texmf-dist/tex/latex/amsfonts/umsb.fd
+File: umsb.fd 2013/01/14 v3.01 AMS symbols B
+)
+LaTeX Font Info:    Trying to load font information for OT1+mathkerncmss on input line 63.
+ (/opt/texlive/2025/texmf-dist/tex/latex/sansmathaccent/ot1mathkerncmss.fd
+File: ot1mathkerncmss.fd 2020/01/31 Fontinst v1.933 font definitions for OT1/mathkerncmss.
+) [4
 
 ] [5
 
+] [6
+
+] [7
+
+] [8
+
+] [9
+
+] [10
+
 ]
 
-LaTeX Warning: Empty bibliography on input line 55.
+LaTeX Warning: Empty bibliography on input line 80.
 
-[6
+[11
 
 ]
 \tf@nav=\write7
@@ -1111,24 +1145,24 @@ LaTeX2e <2025-11-01>
 L3 programming layer <2025-12-29>
  ***********
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: CA38BE37F9D8E4D43A8399112E2379B8;242.
+(rerunfilecheck)             Checksum: 79FE9D5F765EDAD4EB4D78AE661C333F;315.
 Package logreq Info: Writing requests to 'main.run.xml'.
 \openout1 = `main.run.xml'.
 
  ) 
 Here is how much of TeX's memory you used:
- 32477 strings out of 467538
- 628703 string characters out of 5422678
- 1313668 words of memory out of 5000000
- 60825 multiletter control sequences out of 15000+600000
- 629533 words of font info for 46 fonts, out of 8000000 for 9000
+ 32726 strings out of 467538
+ 634857 string characters out of 5422678
+ 1316672 words of memory out of 5000000
+ 61040 multiletter control sequences out of 15000+600000
+ 638572 words of font info for 79 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 128i,15n,123p,1881b,803s stack positions out of 10000i,1000n,20000p,200000b,200000s
-</opt/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmss10.pfb></opt/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmss12.pfb></opt/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmss8.pfb>
-Output written on main.pdf (6 pages, 49457 bytes).
+ 128i,15n,123p,1881b,983s stack positions out of 10000i,1000n,20000p,200000b,200000s
+</opt/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmss10.pfb></opt/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmss12.pfb></opt/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmss8.pfb></opt/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmssi10.pfb></opt/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmssi8.pfb></opt/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></opt/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></opt/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
+Output written on main.pdf (11 pages, 105486 bytes).
 PDF statistics:
- 247 PDF objects out of 1000 (max. 8388607)
- 200 compressed objects within 2 object streams
- 15 named destinations out of 1000 (max. 500000)
- 167 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 455 PDF objects out of 1000 (max. 8388607)
+ 367 compressed objects within 4 object streams
+ 26 named destinations out of 1000 (max. 500000)
+ 289 words of extra memory for PDF output out of 10000 (max. 10000000)
 
