@@ -17,10 +17,13 @@ f = [0,1,0;1,-4,1;0,1,0];
 chebyshev_nodes = 1;
 full_kron = 0;
 im_size = size(gr_scaled,1);
-n_basis = 24;
+n_basis = 4;
 tile_size = 64;
+down_sample_rate = 4;
+down_sample_size = im_size / down_sample_rate;
 
-tile_x = size(gr,1)/tile_size;
+down_sample_image = gr_scaled(1:down_sample_rate:im_size,1:down_sample_rate:im_size);
+tile_x = down_sample_size/tile_size;
 N = tile_size;
 x = linspace(0,1,N);
 
@@ -49,8 +52,7 @@ X_1(:,2:end) = X_1(:,2:end)/sqrt(N/2);
 
 P = eye(tile_size/2);
 P = [P,P;P,flip(P)];
-
-tiles = reshape(gr_scaled, tile_size,tile_x,tile_size,tile_x);
+tiles = reshape(down_sample_image, tile_size,tile_x,tile_size,tile_x);
 tiles = permute(tiles,[1 3 2 4]);
 imfits_0 = zeros(N,N,tile_x,tile_x);
 for i=1:tile_x
@@ -62,26 +64,27 @@ for i=1:tile_x
 end
 
 imfits_0 = permute(imfits_0,[1 3 2 4]);
-imfits_0 = reshape(imfits_0,512,512);
+imfits_0 = reshape(imfits_0,im_size/down_sample_rate,im_size/down_sample_rate);
 %gaussian = 1/16 .*[1, 2, 1; 2, 4, 2; 1, 2, 1];
 %imshow(imfits_0,[]);
 filtered = conv2(imfits_0,f,'valid');
 %imshow(filtered,[]);
-montage([resize(imfits_0,size(filtered)),filtered],'DisplayRange',[]);
+%montage([resize(imfits_0,size(filtered)),filtered],'DisplayRange',[]);
+montage([down_sample_image,imfits_0]);
+title("Down Sampled Image");
+%imfits = imfits_0;
+%down_sample_rate = 2;
+%N_sam = 2*N / down_sample_rate;
+%S = (1-sinc(x(1:down_sample_rate:N)))*(1-sinc(x(1:down_sample_rate:N)))';
+%S = S./sum(S(:));
 
-imfits = imfits_0;
-down_sample_rate = 2;
-N_sam = 2*N / down_sample_rate;
-S = (1-sinc(x(1:down_sample_rate:N)))*(1-sinc(x(1:down_sample_rate:N)))';
-S = S./sum(S(:));
-
-seg = imfits(tile_size-N_sam+1:tile_size+N_sam,1:im_size);
-drop_in = conv2(seg,f,"same");
-imfits(tile_size-N_sam+1:tile_size+N_sam,1:im_size) = drop_in;
+%seg = imfits(tile_size-N_sam+1:tile_size+N_sam,1:im_size);
+%drop_in = conv2(seg,f,"same");
+%imfits(tile_size-N_sam+1:tile_size+N_sam,1:im_size) = drop_in;
 %imshow(imfits,[]);
-seg_2 = imfits (1:im_size,tile_size-N_sam+1:tile_size+N_sam-1);
-drop_in_2 = conv2(seg_2,f,"same");
-imfits(1:im_size,tile_size-N_sam+1:tile_size+N_sam-1) = drop_in_2;
+%seg_2 = imfits (1:im_size,tile_size-N_sam+1:tile_size+N_sam-1);
+%drop_in_2 = conv2(seg_2,f,"same");
+%imfits(1:im_size,tile_size-N_sam+1:tile_size+N_sam-1) = drop_in_2;
 %imshow(imfits,[]);
 
 %ims = zeros(512,512,1,8);

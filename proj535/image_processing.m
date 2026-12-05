@@ -3,6 +3,10 @@ name = 'house';
 im = imread(sprintf('misc/%s.tiff',name));
 gr = rgb2gray(im);
 gr_scaled = 2*double(gr)/255.-1;
+
+
+bpp = 8 * file_bytes / (info.Width * info.Height);
+
 %fig = figure();
 %subplot(2,2,1);
 %imshow(im);
