@@ -1,4 +1,5 @@
-\documentclass{beamer}
+\documentclass[10pt]{beamer}
+\setbeamerfont{normal text}{size=\small}
 \usetheme{Madrid}
 \usecolortheme{seagull}
 \input{preamble.tex}
@@ -10,6 +11,11 @@
 \usepackage{mwe}
 \usepackage[style=authoryear, backend=bibtex]{biblatex}
 \addbibresource{references.bib}
+\AtEveryCitekey{%
+  \iffootnote
+    {\clearfield{url}\clearfield{urldate}}
+    {}%
+}
 \definecolor{matlabblue}{RGB}{0, 91, 150}
 \definecolor{matlabgray}{RGB}{240, 240, 240}
 
@@ -43,35 +49,130 @@
 \author{Alexander Shulhan}
 \begin{document}
 \maketitle
-\section[allowframebreaks]{Background and Tools}
+\section{Background and Tools}
+\begin{frame}{Image Compression}
+  \begin{columns}
+  \begin{column}{0.46\textwidth}
+    \begin{block}{Problem Setup}
+  We seek to store the information of a signal in a more compact form
+  \begin{itemize}
+\item  The strategy is to divide and conquer. The signal is tiled into blocks, the blocks are processed and reassembled. 
+\item We hope to recover most or all of the signal on the other side.
+\end{itemize}
+\end{block}
+\end{column}
+  \begin{column}{0.5\textwidth}
+    \centering
+    \begin{figure}
+    \includegraphics[width=\textwidth]{figures/jpeg_wallace.png}
+    \caption{JPEG compression\footcite{125072}}
+  \end{figure}
+\end{column}
+\end{columns}
+\end{frame}
+
 \begin{frame}{Warm Up}
+  \begin{block}{Data}
+    The data we are using is comes from the \texttt{misc/} directory of the \href{https://sipi.usc.edu/database/database.php?volume=misc}{SIPI} database\footfullcite{uscSipiMisc}. The images range from $256^2,512^2,1024^2$ sizes. They were downloaded in \texttt{.tiff} format. Pixels are encoded in \text{uint8}, with values ranging in $[0,255]$.
+  \end{block}
+  \begin{block}{Data Processing}
+    \begin{enumerate}
+      \item Import to Octave/Matlab
+      \item Grayscale and convert from \texttt{uint8} to \texttt{double}
+      \item Rescale to [-1,1] by the scaling
+	\[
+	  p_{\text{new}} = \frac{2}{255}p_{\text{old}}-1
+	\]
+      \item Apply Chebyshev least squares pipeline
+      \item Scale, convert back and apply benchmarks
+    \end{enumerate}
+  \end{block}
 \end{frame}
 \begin{frame}{Questions}
   \begin{block}{
   How well can orthogonal polynomials do in the regression problem?}
   \begin{itemize}
-    \begin{enumerate}
-      \item $R^2$
-      \item MSE
-      \item PSNR
-      \item Compression Ratio
-    \end{enumerate}
   \item can we save on bytes by storing the coefficients, and finding a computationally convenient way to store a standardized Chebyshev design matrix?
   \item We are performing local tiling, what solutions are there to remove the tiling artifacts?
   \end{itemize}
+\end{block}
+\begin{block}{Metrics to keep track of}
+    \begin{enumerate}
+      \item $R^2$ Least squares fit
+      \item MSE Mean square error
+      \item PSNR Peak Signal-to-Noise Ratio
+      \item Compression Ratio
+    \end{enumerate}
 \end{block}
 \end{frame}
 \section{Theory}
 \begin{frame}{Least Squares}
 \end{frame}
-\begin{frame}{Chebyshev Polynomials}
+\begin{frame}[shrink=6]{Chebyshev Polynomials}
+  \begin{block}{Definition}
+    Let $z\in\mathbb{T}$, $n\in\Z_{\geq 0}$ and $x\in[-1,1]$. The $n$-th Chebyshev polynomial \footcite{trefethen2019approximation} is the real part of the function $z^n$ 
+    \[
+      T_n(x) = \frac{1}{2}(z^n+z^{-n})= \cos(n\theta)
+    \] where 
+    \[
+      x = \frac{1}{2}(z+z^{-1}) = \cos(\theta),\qquad\theta = \arccos(x)
+    \]
+  \end{block}
+  By multiplying $z+z^{-1}$ and $z^{n}+z^{-n}$ and rearranging, we obtain the \textit{three-term recurrence}
+  \begin{block}{Recurrence}
+    \[
+      T_0(x)=1, \qquad T_1(x)=x,\qquad T_{n+1}(x) = 2xT_{n}(x) - T_{n-1}(x)
+    \]
+  \end{block} 
+  This recurrence is how we can quickly compute $n$ Chebyshev polynomials on the fly.
 \end{frame}
+
 \begin{frame}{Chebyshev Nodes}
+  \begin{block}{Zeros of $T_n(x)$}
+    For $n\in\Z_{\geq 0}$, the \textit{Chebyshev nodes} are defined as the zeros of $T_n(x)$
+    \begin{align*}
+      0=T_n(x)&=\cos(n\theta)\\
+      \implies& n\theta = \frac{(2k+1)\pi}{2},\qquad k=0,\dots,n-1.
+    \end{align*}
+  \end{block}
+  \begin{block}{Orthogonality w.r.t Discrete Inner Product}
+    Let $m,n\geq 0$ Let $\Delta_n:=\{x_0,\dots,x_{n-1}\}$ be Chebyshev nodes then\footcite{bjorck1996numerical} 
+\[
+  \langle T_n,T_m\rangle = \sum_{j=1}^{n-1}T_n(x_j)T_m(x_j)=\begin{cases}
+    0 & i\neq j\\
+    n & i=j=0\\
+    \frac{n}{2} & i=j \geq 1
+  \end{cases}
+\]
+  \end{block}
+\end{frame}
+\begin{frame}{Normalization of $X$}
+  \begin{block}{Design Matrix}
+    In the rescaled least squares problem. Let $x:=[x_0,\dots,x_{n-1}]^T,~~x_i\in\Delta_n$, be the vector of Chebyshev nodes. Define $X$ component-wise as
+  \[
+    X_{ij} : = \begin{cases} 
+      \frac{T_j(x_i)}{\sqrt{n}} & j=0\\
+      \frac{T_j(x_i)}{\sqrt{n/2}} & 1\leq j\leq n-1
+    \end{cases}
+  \]
+  Then 
+  \[
+    [X^TX]_{ij} = [\langle T_i,T_j \rangle]=I_n
+  \]
+\end{block}
+The normal equations then reduce to
+\[
+  c = X^TXc = X^Tb
+\]
 \end{frame}
 \begin{frame}{TPR}
   \begin{block}{Tensor Product Regression}
     Fix an image $Y\in\R^{n\times n}$. Let $X$ be an $N\times\text{deg}$ vandermonde matrix with columns populated by Chebyshev polynomials $T_n$ evaluated on the non-uniform grid $\Delta_C$.
   \end{block}
+\end{frame}
+\begin{frame}{Tile Size}
+\end{frame}
+\begin{frame}{Results}
 \end{frame}
 \section{Conclusion}
 

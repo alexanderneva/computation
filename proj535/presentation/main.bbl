@@ -16,5 +16,124 @@
   {}
 \endgroup
 
-\datalist[entry]{nyt/global//global/global/global}\enddatalist
+\datalist[entry]{nyt/global//global/global/global}
+  \entry{bjorck1996numerical}{book}{}{}
+    \name{author}{1}{}{%
+      {{hash=BA}{%
+         family={Bj{\"o}rck},
+         familyi={B\bibinitperiod},
+         given={{\AA}ke},
+         giveni={{\AA}\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{2}{%
+      {Society for Industrial}%
+      {Applied Mathematics}%
+    }
+    \strng{namehash}{BA1}
+    \strng{fullhash}{BA1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{labelyear}{1996}
+    \field{labeldatesource}{}
+    \field{sortinit}{B}
+    \field{sortinithash}{B}
+    \verb{doi}
+    \verb 10.1137/1.9781611971484
+    \endverb
+    \field{isbn}{978-0-89871-360-2}
+    \field{number}{51}
+    \field{series}{Other Titles in Applied Mathematics}
+    \field{title}{Numerical Methods for Least Squares Problems}
+    \list{location}{1}{%
+      {Philadelphia, PA}%
+    }
+    \field{year}{1996}
+  \endentry
+
+  \entry{trefethen2019approximation}{book}{}{}
+    \name{author}{1}{}{%
+      {{hash=TLN}{%
+         family={Trefethen},
+         familyi={T\bibinitperiod},
+         given={Lloyd\bibnamedelima N.},
+         giveni={L\bibinitperiod\bibinitdelim N\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{2}{%
+      {Society for Industrial}%
+      {Applied Mathematics}%
+    }
+    \strng{namehash}{TLN1}
+    \strng{fullhash}{TLN1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{labelyear}{2019}
+    \field{labeldatesource}{}
+    \field{sortinit}{T}
+    \field{sortinithash}{T}
+    \verb{doi}
+    \verb 10.1137/1.9781611975949
+    \endverb
+    \field{edition}{Extended}
+    \field{isbn}{978-1-61197-593-2}
+    \field{number}{164}
+    \field{series}{Other Titles in Applied Mathematics}
+    \field{title}{Approximation Theory and Approximation Practice}
+    \list{location}{1}{%
+      {Philadelphia, PA}%
+    }
+    \field{year}{2019}
+  \endentry
+
+  \entry{uscSipiMisc}{misc}{}{}
+    \name{author}{1}{}{%
+      {{hash=U}{%
+         family={{USC-SIPI Image Database}},
+         familyi={U\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{U1}
+    \strng{fullhash}{U1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{labeldatesource}{nodate}
+    \field{sortinit}{U}
+    \field{sortinithash}{U}
+    \field{howpublished}{Online image database}
+    \field{title}{Volume 3: Miscellaneous}
+    \verb{url}
+    \verb https://sipi.usc.edu/database/database.php?volume=misc
+    \endverb
+  \endentry
+
+  \entry{125072}{article}{}{}
+    \name{author}{1}{}{%
+      {{hash=WG}{%
+         family={Wallace},
+         familyi={W\bibinitperiod},
+         given={G.K.},
+         giveni={G\bibinitperiod},
+      }}%
+    }
+    \keyw{Transform coding;Image coding;Digital images;Image storage;Standards development;ISO standards;Gray-scale;Displays;Costs;Facsimile}
+    \strng{namehash}{WG1}
+    \strng{fullhash}{WG1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{labelyear}{1992}
+    \field{labeldatesource}{}
+    \field{sortinit}{W}
+    \field{sortinithash}{W}
+    \verb{doi}
+    \verb 10.1109/30.125072
+    \endverb
+    \field{number}{1}
+    \field{pages}{xviii\bibrangedash xxxiv}
+    \field{title}{The JPEG still picture compression standard}
+    \field{volume}{38}
+    \field{journaltitle}{IEEE Transactions on Consumer Electronics}
+    \field{year}{1992}
+  \endentry
+\enddatalist
 \endinput
