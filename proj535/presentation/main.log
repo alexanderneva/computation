@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2025) (preloaded format=pdflatex 2026.3.14)  6 DEC 2026 15:26
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2025) (preloaded format=pdflatex 2026.3.14)  6 DEC 2026 18:31
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -1125,12 +1125,16 @@ Package pdftex.def Info: figures/jpeg_wallace.png  used on input line 72.
 
 ] [14
 
+] [15
+
+] [16
+
 ]
 
 LaTeX Font Warning: Font shape `OT1/cmss/m/sc' in size <10> not available
-(Font)              Font shape `OT1/cmr/m/sc' tried instead on input line 181.
+(Font)              Font shape `OT1/cmr/m/sc' tried instead on input line 215.
 
-[15
+[17
 
  </opt/texlive/2025/texmf-dist/tex/latex/beamer/beamericonarticle.pdf>]
 \tf@nav=\write7
@@ -1154,18 +1158,18 @@ Package logreq Info: Writing requests to 'main.run.xml'.
 
  ) 
 Here is how much of TeX's memory you used:
- 33178 strings out of 467538
- 646372 string characters out of 5422678
- 1321026 words of memory out of 5000000
- 61468 multiletter control sequences out of 15000+600000
+ 33211 strings out of 467538
+ 647425 string characters out of 5422678
+ 1322054 words of memory out of 5000000
+ 61496 multiletter control sequences out of 15000+600000
  643450 words of font info for 96 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 128i,15n,123p,1881b,2283s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 128i,15n,123p,1881b,2251s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </opt/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmcsc10.pfb></opt/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></opt/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></opt/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></opt/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmss10.pfb></opt/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmss12.pfb></opt/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmss8.pfb></opt/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmss9.pfb></opt/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmssi10.pfb></opt/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmssi12.pfb></opt/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmssi8.pfb></opt/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></opt/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></opt/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb></opt/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
-Output written on main.pdf (15 pages, 334458 bytes).
+Output written on main.pdf (17 pages, 346541 bytes).
 PDF statistics:
- 743 PDF objects out of 1000 (max. 8388607)
- 571 compressed objects within 6 object streams
- 39 named destinations out of 1000 (max. 500000)
- 626 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 836 PDF objects out of 1000 (max. 8388607)
+ 641 compressed objects within 7 object streams
+ 44 named destinations out of 1000 (max. 500000)
+ 734 words of extra memory for PDF output out of 10000 (max. 10000000)
 

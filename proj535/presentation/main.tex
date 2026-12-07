@@ -65,13 +65,21 @@
     \centering
     \begin{figure}
     \includegraphics[width=\textwidth]{figures/jpeg_wallace.png}
-    \caption{JPEG compression\footcite{125072}}
+    \caption{JPEG compression (Joint Photographic Experts Group)\footcite{125072}}
   \end{figure}
 \end{column}
 \end{columns}
 \end{frame}
+\begin{frame}{What This Project Does}
+  \begin{block}{Local Regression}
+    \begin{itemize}
+   \item Instead of the DCT, we experimented with an orthogonal matrix of Chebyshev polynomials evaluated on their quadrature nodes to encapsulate tile information.
+   \item We experimented with different tile sizes and degrees to look for a balance
+  \end{itemize}
+  \end{block}
+\end{frame}
 
-\begin{frame}{Warm Up}
+\begin{frame}[shrink=1]{Warm Up}
   \begin{block}{Data}
     The data we are using is comes from the \texttt{misc/} directory of the \href{https://sipi.usc.edu/database/database.php?volume=misc}{SIPI} database\footfullcite{uscSipiMisc}. The images range from $256^2,512^2,1024^2$ sizes. They were downloaded in \texttt{.tiff} format. Pixels are encoded in \text{uint8}, with values ranging in $[0,255]$.
   \end{block}
@@ -83,8 +91,8 @@
 	\[
 	  p_{\text{new}} = \frac{2}{255}p_{\text{old}}-1
 	\]
-      \item Apply Chebyshev least squares pipeline
-      \item Scale, convert back and apply benchmarks
+      \item Apply Chebyshev of degree n, tile size T. We check the byte size of the coefficientsto see how much we are saving.
+      \item Scale, convert back and apply benchmarks.
     \end{enumerate}
   \end{block}
 \end{frame}
@@ -107,6 +115,32 @@
 \end{frame}
 \section{Theory}
 \begin{frame}{Least Squares}
+  \begin{block}{Definition (One Response LS)}
+    Let $b\in\R^m$ and $X\in\R^{m\times n}$. We seek coefficients $c\in\R^n$ to approximate $b$ in terms of $X$
+    \[
+      \hat{b}:= Xc \approx b
+    \]
+    The \textit{least squares} approach to this problem defines $c\in\R^n$ to be
+    \begin{equation}\label{eq:lsq}
+      c := \text{arg}\min_{\tilde{c}}\|b - X\tilde{c}\|_{2}
+    \end{equation}
+  \end{block}
+  Minimizing \autoref{eq:lsq} leads to the \textit{normal equations}
+  \[
+    X^TXc=X^Tb
+  \]
+  If the matrix $X$ is orthonogonal, $X^TX=I_n$ this reduces simply to
+  \[
+    c = X^Tb
+  \]
+  and our least squares approximation to $b$ is given by
+  \[
+    \hat{b} = XX^Tb
+  \]
+\end{frame}
+\begin{frame}{Least Squares 2}
+  \begin{block}{Definition (Multiple Response Least Squares)}
+  \end{block}
 \end{frame}
 \begin{frame}[shrink=6]{Chebyshev Polynomials}
   \begin{block}{Definition}
