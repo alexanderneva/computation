@@ -13,6 +13,8 @@ endfor
 %imshow(K,[]);
 
 im = imread(sprintf('misc/boat.512.tiff'));
+dub = double(im);
+dub_scaled = 2.*dub./255 -1;
 %imshow(im,[]);
 
 f = @(x) -1*(x<0)+(x>0);
@@ -30,32 +32,43 @@ x = linspace(0,1,N);
 k = (0:N-1)';
 theta = (2*k+1)*pi/(2*N);
 x = cos(theta);
-deg = 3;
-T = zeros(N,N,deg);
-X = zeros(N,deg);
-for i=1:deg
-  X(:,i) = chebyshev(i-1,x);
-end
-X(:,1) = X(:,1) ./ sqrt(N);
-X(:,2:end) = X(:,2:end) ./ sqrt(N/2);
-for i=1:deg
-  y = hermite(i-1,x);
-  if i==1
-    y = y./sqrt(N);
-  else
-    y = y ./sqrt(N/2);
-  endif
-  T(:,:,i)= y*y';
-end
+fits = zeros(N,N,4);
+for j=1:5;
+    deg = 5*j;
+    T = zeros(N,N,deg);
+    X = zeros(N,deg);
+    for i=1:deg
+      X(:,i) = chebyshev(i-1,x);
+    end
+    X(:,1) = X(:,1) ./ sqrt(N);
+    X(:,2:end) = X(:,2:end) ./ sqrt(N/2);
+    c = X' * dub_scaled *X;
+    fits(:,:,j) = X*c*X';
+
+    end
+
 
 %montage(reshape(T.*dub,N,N,1,deg));
-dub_scaled = 2.*dub./255 -1;
-c = X'*dub_scaled*X;
-fit = X*c*X';
 
-fit_scaled = fit;
 
-montage([dub_scaled,fit_scaled],'DisplayRange',[])
+%c = X' * dub_scaled *X;
+%fit = X*c*X';
+fig = figure('Units', 'inches', 'Position', [1, 1, 10, 5.2], 'Color', 'w');
+set(fig, 'PaperPositionMode', 'auto');
+montage([dub_scaled,fits(:,:,1),fits(:,:,2);...
+fits(:,:,3),fits(:,:,4),fits(:,:,5)],'DisplayRange',[]);
+title('Global polynomial fits of deg (1:5).^2');
+print(fig,'presentation/figures/presentation_global.png','-dpng','-r300');
+
+%fit = X*c*X';
+
+%fit_scaled = fit;
+
+%f = bincoeff(4,0:4);
+
+%fit_scaled = reshape(conv(vec(dub_scaled),f)
+
+%montage([dub_scaled,fit_scaled],'DisplayRange',[])
 
 
 

@@ -19,47 +19,53 @@ Reallocated singl_function (elt_size=4) to 100 items from 50.
 Reallocated singl_function (elt_size=4) to 100 items from 50.
 Database file #1: main-blx.bib
 Database file #2: references.bib
+I was expecting a `,' or a `}'---line 137 of file references.bib
+ : 
+ : author={Fausett,Donald W. and Fulton,Charles T.},
+(Error may have been on previous line)
+I'm skipping whatever remains of this entry
 Biblatex version: 3.21
 Reallocated wiz_functions (elt_size=4) to 9000 items from 6000.
 Reallocated singl_function (elt_size=4) to 100 items from 50.
-You've used 5 entries,
+You've used 8 entries,
             6402 wiz_defined-function locations,
-            1236 strings with 9761 characters,
-and the built_in function-call counts, 24191 in all, are:
-= -- 1708
-> -- 500
-< -- 213
-+ -- 491
-- -- 134
-* -- 1476
-:= -- 2185
+            1265 strings with 11732 characters,
+and the built_in function-call counts, 45806 in all, are:
+= -- 3392
+> -- 866
+< -- 387
++ -- 954
+- -- 227
+* -- 2981
+:= -- 4118
 add.period$ -- 0
-call.type$ -- 5
-change.case$ -- 158
+call.type$ -- 8
+change.case$ -- 289
 chr.to.int$ -- 42
-cite$ -- 8
-duplicate$ -- 2369
-empty$ -- 2272
-format.name$ -- 191
-if$ -- 5333
+cite$ -- 14
+duplicate$ -- 4485
+empty$ -- 4269
+format.name$ -- 359
+if$ -- 10010
 int.to.chr$ -- 0
-int.to.str$ -- 12
+int.to.str$ -- 25
 missing$ -- 0
-newline$ -- 139
-num.names$ -- 290
-pop$ -- 1364
+newline$ -- 245
+num.names$ -- 528
+pop$ -- 2371
 preamble$ -- 1
-purify$ -- 166
+purify$ -- 306
 quote$ -- 0
-skip$ -- 1058
+skip$ -- 1846
 stack$ -- 0
-substring$ -- 2706
-swap$ -- 690
-text.length$ -- 118
-text.prefix$ -- 4
+substring$ -- 5648
+swap$ -- 1266
+text.length$ -- 199
+text.prefix$ -- 7
 top$ -- 1
-type$ -- 158
+type$ -- 260
 warning$ -- 0
-while$ -- 264
+while$ -- 464
 width$ -- 0
-write$ -- 135
+write$ -- 238
+(There was 1 error message)

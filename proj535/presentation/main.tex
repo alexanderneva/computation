@@ -44,12 +44,12 @@
 % \setmainfont{sTIX Two Text}
 % \setmathfont{sTIX Two Math}
 
-\title{Project}
+\title{Local Least Squares Image Fitting with Chebyshev Polynomials}
 \subtitle{MATH 535}
 \author{Alexander Shulhan}
 \begin{document}
 \maketitle
-\section{Background and Tools}
+\section{Background}
 \begin{frame}{Image Compression}
   \begin{columns}
   \begin{column}{0.46\textwidth}
@@ -108,21 +108,20 @@
     \begin{enumerate}
       \item $R^2$ Least squares fit
       \item MSE Mean square error
-      \item PSNR Peak Signal-to-Noise Ratio
-      \item Compression Ratio
+      \item PSNR Peak Signal-to-Noise Ratio\footcite{binhan}
     \end{enumerate}
 \end{block}
 \end{frame}
 \section{Theory}
 \begin{frame}{Least Squares}
   \begin{block}{Definition (One Response LS)}
-    Let $b\in\R^m$ and $X\in\R^{m\times n}$. We seek coefficients $c\in\R^n$ to approximate $b$ in terms of $X$
+    Let $b\in\R^m$ and $X\in\R^{m\times p}$. We seek coefficients $c\in\R^p$ to approximate $b$ in terms of $X$
     \[
       \hat{b}:= Xc \approx b
     \]
     The \textit{least squares} approach to this problem defines $c\in\R^n$ to be
     \begin{equation}\label{eq:lsq}
-      c := \text{arg}\min_{\tilde{c}}\|b - X\tilde{c}\|_{2}
+      c := \text{arg}\min_{\tilde{c}\in\R^p}\|b - X\tilde{c}\|_{2}
     \end{equation}
   \end{block}
   Minimizing \autoref{eq:lsq} leads to the \textit{normal equations}
@@ -133,49 +132,63 @@
   \[
     c = X^Tb
   \]
-  and our least squares approximation to $b$ is given by
-  \[
-    \hat{b} = XX^Tb
-  \]
+%  and our least squares approximation to $b$ is given by
+%  \[
+%    \hat{b} = XX^Tb
+%  \]
 \end{frame}
-\begin{frame}{Least Squares 2}
+\begin{frame}[shrink=5]{Least Squares 2}
   \begin{block}{Definition (Multiple Response Least Squares)}
+    Let $B\in\R^{m\times n}$, and $X\in\R^{m\times p}$. The least squares problem with multiple responses is given by \begin{enumerate}
+\item    \begin{equation}\label{eq:multiple}
+      \min_{C\in\R^{p\times p}} \|B - XCX^T\|_F
+    \end{equation}
+    where $\|\cdot\|_F$ is the Frobenius norm. 
+  \item If $c=\text{vec}(C)$ and $b=\text{vec}(B)$, the least squares problem can also be expressed as
+    \[
+      \min_{c\in\R^{p^2}} \|(X \otimes X)c - b\|_2
+    \]
+  \end{enumerate}
+  where $\cdot \otimes \cdot$ is the Kronecker product.
+  \end{block}
+  \begin{block}{Simplification}    
+    From properties of the Kronecker product\footcite{golub2013matrix}, it can be shown that if $X$ is orthogonal, then $X\otimes X$ is orthogonal
   \end{block}
 \end{frame}
 \begin{frame}[shrink=6]{Chebyshev Polynomials}
   \begin{block}{Definition}
-    Let $z\in\mathbb{T}$, $n\in\Z_{\geq 0}$ and $x\in[-1,1]$. The $n$-th Chebyshev polynomial \footcite{trefethen2019approximation} is the real part of the function $z^n$ 
+    Let $z\in\mathbb{T}$, $p\in\Z_{\geq 0}$ and $x\in[-1,1]$. The $p$-th Chebyshev polynomial \footcite{trefethen2019approximation} is the real part of the function $z^p$ 
     \[
-      T_n(x) = \frac{1}{2}(z^n+z^{-n})= \cos(n\theta)
+      T_p(x) = \frac{1}{2}(z^p+z^{-p})= \cos(n\theta)
     \] where 
     \[
       x = \frac{1}{2}(z+z^{-1}) = \cos(\theta),\qquad\theta = \arccos(x)
     \]
   \end{block}
-  By multiplying $z+z^{-1}$ and $z^{n}+z^{-n}$ and rearranging, we obtain the \textit{three-term recurrence}
+  By multiplying $z+z^{-1}$ and $z^{p}+z^{-p}$ and rearranging, we obtain the \textit{three-term recurrence}
   \begin{block}{Recurrence}
     \[
-      T_0(x)=1, \qquad T_1(x)=x,\qquad T_{n+1}(x) = 2xT_{n}(x) - T_{n-1}(x)
+      T_0(x)=1, \qquad T_1(x)=x,\qquad T_{p+1}(x) = 2xT_{p}(x) - T_{p-1}(x)
     \]
   \end{block} 
-  This recurrence is how we can quickly compute $n$ Chebyshev polynomials on the fly.
+  This recurrence is how we can quickly compute $p$ Chebyshev polynomials on the fly.
 \end{frame}
 
 \begin{frame}{Chebyshev Nodes}
-  \begin{block}{Zeros of $T_n(x)$}
-    For $n\in\Z_{\geq 0}$, the \textit{Chebyshev nodes} are defined as the zeros of $T_n(x)$
+  \begin{block}{Zeros of $T_p(x)$}
+    For $n\in\Z_{\geq 0}$, the \textit{Chebyshev nodes} are defined as the zeros of $T_p(x)$
     \begin{align*}
-      0=T_n(x)&=\cos(n\theta)\\
-      \implies& n\theta = \frac{(2k+1)\pi}{2},\qquad k=0,\dots,n-1.
+      0=T_p(x)&=\cos(p\theta)\\
+      \implies& n\theta = \frac{(2k+1)\pi}{2},\qquad x_k:=\frac{(2k+1)\pi}{2},\quad k=0,\dots,p-1.
     \end{align*}
   \end{block}
   \begin{block}{Orthogonality w.r.t Discrete Inner Product}
-    Let $m,n\geq 0$ Let $\Delta_n:=\{x_0,\dots,x_{n-1}\}$ be Chebyshev nodes then\footcite{bjorck1996numerical} 
+    Let $i,j,p\geq 0$ Let $\Delta_p:=\{x_0,\dots,x_{p-1}\}$ be Chebyshev nodes then\footcite{bjorck1996numerical} 
 \[
-  \langle T_n,T_m\rangle = \sum_{j=1}^{n-1}T_n(x_j)T_m(x_j)=\begin{cases}
+  \langle T_i,T_j\rangle = \sum_{k=1}^{p-1}T_i(x_k)T_j(x_k)=\begin{cases}
     0 & i\neq j\\
-    n & i=j=0\\
-    \frac{n}{2} & i=j \geq 1
+    p & i=j=0\\
+    \frac{p}{2} & i=j \geq 1
   \end{cases}
 \]
   \end{block}
@@ -185,13 +198,13 @@
     In the rescaled least squares problem. Let $x:=[x_0,\dots,x_{n-1}]^T,~~x_i\in\Delta_n$, be the vector of Chebyshev nodes. Define $X$ component-wise as
   \[
     X_{ij} : = \begin{cases} 
-      \frac{T_j(x_i)}{\sqrt{n}} & j=0\\
-      \frac{T_j(x_i)}{\sqrt{n/2}} & 1\leq j\leq n-1
+      \frac{T_j(x_i)}{\sqrt{p}} & j=0\\
+      \frac{T_j(x_i)}{\sqrt{p/2}} & 1\leq j\leq p-1
     \end{cases}
   \]
   Then 
   \[
-    [X^TX]_{ij} = [\langle T_i,T_j \rangle]=I_n
+    [X^TX]_{ij} = [\langle T_i,T_j \rangle]=I_p
   \]
 \end{block}
 The normal equations then reduce to
@@ -199,16 +212,84 @@ The normal equations then reduce to
   c = X^TXc = X^Tb
 \]
 \end{frame}
-\begin{frame}{TPR}
-  \begin{block}{Tensor Product Regression}
-    Fix an image $Y\in\R^{n\times n}$. Let $X$ be an $N\times\text{deg}$ vandermonde matrix with columns populated by Chebyshev polynomials $T_n$ evaluated on the non-uniform grid $\Delta_C$.
-  \end{block}
-\end{frame}
 \begin{frame}{Tile Size}
+  \begin{block}{Divide and Conquer}
+  For an $m\times m$ image $B$, the idea is to fix a tile size $\tau$ such that $ m = \tau a$ and decompose $B$ into $a^2$ tiles. 
+  \[
+    B = \begin{bmatrix}
+      t_{11}&\dots&t_{1a}\\
+      \vdots& \ddots & \vdots \\
+      t_{a1}&\dots & t_{aa}
+    \end{bmatrix}
+  \]
+  If we choose an $X_a \in \R^{a\times p}$ in a clever way, we can use \autoref{eq:multiple} to obtain $a^2$ reasonable local fits. This gives us a sequence of matrices $[C_1,\dots,C_a]$ which is a compressed representation of our original image $B$.
+\end{block}
+
 \end{frame}
-\begin{frame}{Results}
+%\begin{frame}{TPR}
+%  \begin{block}{Tensor Product Regression}
+%    Fix an image $Y\in\R^{n\times n}$. Let $X$ be an $N\times\text{deg}$ vandermonde matrix with columns populated by Chebyshev polynomials $T_n$ evaluated on the non-uniform grid $\Delta_C$.
+%  \end{block}
+%\end{frame}
+\section{Results}
+\begin{frame}{Problem With the Global Fit}
+  \begin{figure}
+  \includegraphics[width=\textwidth]{figures/presentation_global.png}
+  \caption{Global Fits}
+\end{figure}
+\end{frame}
+\begin{frame}[allowframebreaks]{Problem with the Local Fit}
+  \begin{figure}
+    \includegraphics[width=\textwidth]{figures/house_d8_t128.png}
+    \caption{$\tau/p = 16$}
+  \end{figure}
+  \begin{figure}
+    \centering
+    \includegraphics[width=\textwidth]{figures/boat.512_d16_t64.png}
+    \caption{$\tau/p=4$}
+  \end{figure}
+  \begin{figure}
+    \centering
+    \includegraphics[width=\textwidth]{figures/4.2.03_d24_t32.png}
+    \caption{$\tau/p=4/3$}
+  \end{figure}
+  \begin{figure}
+    \centering
+    \includegraphics[width=\textwidth]{figures/house_d8_t8.png}
+    \caption{$\tau/p=1$ (JPEG Tile Size)}
+  \end{figure}
+\end{frame}
+\begin{frame}{$R^2$, MSE, and PSNR Results}
+  \begin{table}[ht]
+    \centering
+    \caption{Metric Results}
+    \begin{tabular}{|l|rrrrr|}
+      \hline
+      Image Name & $R^2$ & MSE & PSNR (db) & avg$\|c\|^2$ & $\|B\|/\tau^2$\\
+      \hline
+      House ($p=8,\tau=128$) & 0.7226 & 638.5 & 20.079 & 51.07 & 5389\\
+      Boat ($p=16,\tau=64$) & 0.9267 & 159.71 & 26.097 & 20.20 & 1102.8\\
+      Mandrill ($p=24,\tau=32$) & 0.95 & 83.959 & 28.89 & 9.8481 & 272.694\\
+      House ($p=\tau=8$) & 1 & 0.000 & 312.86 & 3.395 & 21.0517\\
+      \hline
+    \end{tabular}
+  \end{table}
+
 \end{frame}
 \section{Conclusion}
+\begin{frame}{Future Work}
+  \begin{block}{Next Steps}
+    We wish to further investigate what we can do about the feasible seams outside of setting $p=\tau$. Potential avenues are 
+    \begin{enumerate}
+      \item Overlapping tiles (Partion of Unity)
+      \item Constrainted least squares (KKT equations) 
+	to force the tile boundaries to be $C^0$ or $C^1$
+      \item Work with colour values, extend to voxels ($\otimes\cdot\otimes\cdot\otimes$)
+      \item Incorporate and image pyramid (Multi Resolution Analysis)\footcite{szeliski2022computer} aka multi-resolution analysis
+      \item Experiment with other orthogonal polynomials and wavelet/framelet compression (JPEG 2000 and Beyond)\footcite{binhan}
+    \end{enumerate}
+  \end{block}
+\end{frame}
 
 \begin{frame}{References}
   \printbibliography

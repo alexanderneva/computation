@@ -1,11 +1,12 @@
 %name = '4.2.03';
+%name = 'boat.512'
 name = 'house';
 im = imread(sprintf('misc/%s.tiff',name));
 gr = rgb2gray(im);
 gr_scaled = 2*double(gr)/255.-1;
 
 
-bpp = 8 * file_bytes / (info.Width * info.Height);
+
 
 %fig = figure();
 %subplot(2,2,1);
@@ -51,7 +52,9 @@ fit_global = reshape(fit_global,N,N);
 
 add_noise = 0; alpha = 0.2;
 n_basis = 8;
-tile_size = 32;
+tile_size = 128;
+binom = bincoeff(n_basis-1,0:n_basis-1);
+binom = binom ./ sum(binom);
 tile_x = size(gr,1)/tile_size;
 N = tile_size;
 x = linspace(0,1,N);
@@ -93,13 +96,32 @@ end
 fl = reshape(gr_scaled, tile_size,tile_x,tile_size,tile_x);
 fl = permute(fl,[1 3 2 4]);
 %fl = reshape(fl,128,128,16);
-
+use_spectral = 0;
+use_filter = 0;
+use_clip = 0;
+clip_level = 0;
 fits = zeros(tile_size,tile_size,tile_x,tile_x);
+cs = zeros(n_basis,n_basis,tile_x^2);
 for i=1:tile_x
   for j=1:tile_x
     if (chebyshev_nodes==1)
       c = X_1'*fl(:,:,i,j)*X_1;
+      cs(:,:,k = i + (j - 1) * tile_x) = c;
+      if (use_clip==1)
+        c(c>clip_level)=0;
+      endif
       imfit = X_1*c*X_1';
+      if (use_filter==1)
+        if (use_spectral==1)
+          wrap = c*(binom'*binom);
+          c = reshape(wrap,n_basis,n_basis);
+          imfit = X_1*c*X_1';
+          break
+          endif
+          wrap = imfit(:);
+          wrap = conv(wrap,binom,'same');
+          imfit = reshape(wrap,tile_size,tile_size);
+      endif
     elseif (full_kron==1)
       c = tprod \ (fl(:,:,i,j)(:));
       imfit = tprod*c;
@@ -120,18 +142,22 @@ for i=1:tile_x
     fits(:,:,i,j) = imfit;
   end
 end
-use_filter = 0;
+
 fig = figure('Units', 'inches', 'Position', [1, 1, 10, 5.2], 'Color', 'w');
 set(fig, 'PaperPositionMode', 'auto');
 
-if (use_filter==1)
-  sharp = [0,-1,0,-1,5,-1,0,-1,0];
-  box_fil = ones(8,8)./64;
-  gaussian = 1/16 .*[1, 2, 1; 2, 4, 2; 1, 2, 1];
-  fits = conv2(fits,box_fil,"same");
-  fits = conv2(fits,sharp,"same");
-  fits = conv2(fits,gaussian,"same");
-end
+%if (use_filter==1)
+%  sharp = [0,-1,0,-1,5,-1,0,-1,0];
+%  box_fil = ones(8,8)./64;
+%  gaussian = 1/16 .*[1, 2, 1; 2, 4, 2; 1, 2, 1];
+%  binom = bincoeff(n_basis,0:n_basis);
+%  wrap = vec(fits);
+%  wrap = conv(wrap,binom,"same");
+%  fits = reshape(wrap,512,512);
+  %fits = conv2(fits,box_fil,"same");
+  %fits = conv2(fits,sharp,"same");
+  %fits = conv2(fits,gaussian,"same");
+%end
 %subplot(1,3,1)
 %hold on;
 %imshow((gr_scaled+1)./2);
@@ -146,16 +172,28 @@ fits = reshape(fits,512,512);
 I = montage([gr_scaled,fits],"DisplayRange",[]);
 imwrite(mat2gray(fits),"test.png", "Quality",75);
 title(...
-sprintf("Tiled chebyshev deg %d tile size %d \n Filterered: %d \n Chebyshev Nodes: %d",...
+sprintf(...
+"Tiled chebyshev deg %d tile size %d \n Filterered: %d \n Chebyshev Nodes: %d \n Clip level %d",...
 n_basis,...
-tile_size,use_filter,chebyshev_nodes));
-print(fig, sprintf('figures/image_%s_deg_%d_tile_%d_filter_%d_nodes_%d.png',...
-name,n_basis,tile_size,use_filter,chebyshev_nodes),'-dpng','-r300');
+tile_size,use_filter,chebyshev_nodes,clip_level));
+print(fig, sprintf('figures/image_%s_deg_%d_tile_%d_filter_%d_nodes_%d_clip_%d.png',...
+name,n_basis,tile_size,use_filter,chebyshev_nodes,clip_level),'-dpng','-r300');
 %close fig;
 %title(sprintf("Picture %s",name), "FontSize", 14, "FontWeight", "bold");
 
-disp(sum(rmse(fits,gr_scaled)));
-disp(norm(c));
+fits = (255/2).*(fits+1);
+gr_scaled = (255/2).*(gr_scaled+1);
+%disp(sum(rmse(fits,gr_scaled)));
+c_norms = zeros(0,tile_x^2);
+for i=1:tile_x^2;
+  c_norms(i) = norm(cs(:,:,i),'fro');
+end
+
+disp(sprintf('Image %s',name));
+disp(sprintf('Image norm per tile size %d',norm(gr_scaled,'fro')./(tile_x^2)));
+disp(sprintf('Average c norm across tiles %d',mean(c_norms)))
+psnr(fits,gr_scaled)
+rsquare(fits,gr_scaled)
 
 
 

@@ -1,5 +1,5 @@
-%name = '4.2.03';
-name = 'house';
+name = '4.2.03';
+%name = 'house';
 im = imread(sprintf('misc/%s.tiff',name));
 gr = rgb2gray(im);
 gr_scaled = 2*double(gr)/255.-1;
@@ -17,9 +17,9 @@ f = [0,1,0;1,-4,1;0,1,0];
 chebyshev_nodes = 1;
 full_kron = 0;
 im_size = size(gr_scaled,1);
-n_basis = 4;
-tile_size = 64;
-down_sample_rate = 4;
+n_basis = 8;
+tile_size = 8;
+down_sample_rate = 2;
 down_sample_size = im_size / down_sample_rate;
 
 down_sample_image = gr_scaled(1:down_sample_rate:im_size,1:down_sample_rate:im_size);
@@ -70,8 +70,13 @@ imfits_0 = reshape(imfits_0,im_size/down_sample_rate,im_size/down_sample_rate);
 filtered = conv2(imfits_0,f,'valid');
 %imshow(filtered,[]);
 %montage([resize(imfits_0,size(filtered)),filtered],'DisplayRange',[]);
-montage([down_sample_image,imfits_0]);
-title("Down Sampled Image");
+fig = figure('Units', 'inches', 'Position', [1, 1, 10, 5.2], 'Color', 'w');
+set(fig, 'PaperPositionMode', 'auto');
+montage([gr_scaled;down_sample_image,imfits_0],'DisplayRange',[]);
+title(sprintf("Down Sampled Image Rate %d \n Tile Size %d Chebyshev deg %d ",...
+down_sample_rate,tile_size,n_basis));
+print(fig,sprintf('figures/down_sampled_image_%s_rate_%d.png',name,down_sample_rate'),'-dpng',...
+'-r300');
 %imfits = imfits_0;
 %down_sample_rate = 2;
 %N_sam = 2*N / down_sample_rate;

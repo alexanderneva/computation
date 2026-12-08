@@ -51,6 +51,112 @@
     \field{year}{1996}
   \endentry
 
+  \entry{golub2013matrix}{book}{}{}
+    \name{author}{2}{}{%
+      {{hash=GGH}{%
+         family={Golub},
+         familyi={G\bibinitperiod},
+         given={Gene\bibnamedelima H.},
+         giveni={G\bibinitperiod\bibinitdelim H\bibinitperiod},
+      }}%
+      {{hash=VLCF}{%
+         family={Van\bibnamedelima Loan},
+         familyi={V\bibinitperiod\bibinitdelim L\bibinitperiod},
+         given={Charles\bibnamedelima F.},
+         giveni={C\bibinitperiod\bibinitdelim F\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {Johns Hopkins University Press}%
+    }
+    \strng{namehash}{GGHVLCF1}
+    \strng{fullhash}{GGHVLCF1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{labelyear}{2013}
+    \field{labeldatesource}{}
+    \field{sortinit}{G}
+    \field{sortinithash}{G}
+    \field{edition}{4th}
+    \field{isbn}{978-1-4214-0794-4}
+    \field{title}{Matrix Computations}
+    \list{location}{1}{%
+      {Baltimore, MD}%
+    }
+    \field{year}{2013}
+  \endentry
+
+  \entry{binhan}{book}{}{}
+    \name{author}{1}{}{%
+      {{hash=HB}{%
+         family={Han},
+         familyi={H\bibinitperiod},
+         given={Bin.},
+         giveni={B\bibinitperiod},
+      }}%
+    }
+    \list{language}{1}{%
+      {eng}%
+    }
+    \list{publisher}{1}{%
+      {Springer International Publishing}%
+    }
+    \keyw{Approximation theory ; Fourier analysis ; Applied mathematics ; Engineering mathematics ; Optical data processing ; Computer-aided engineering ; Approximations and Expansions ; Fourier Analysis ; Applications of Mathematics ; Image Processing and Computer Vision ; Computer-Aided Engineering (CAD CAE) and Design}
+    \strng{namehash}{HB1}
+    \strng{fullhash}{HB1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{labelyear}{2017}
+    \field{labeldatesource}{}
+    \field{sortinit}{H}
+    \field{sortinithash}{H}
+    \field{abstract}{%
+    Marking a distinct departure from the perspectives of frame theory and discrete transforms, this book provides a comprehensive mathematical and algorithmic introduction to wavelet theory. As such, it can be used as either a textbook or reference guide. As a textbook for graduate mathematics students and beginning researchers, it offers detailed information on the basic theory of framelets and wavelets, complemented by self-contained elementary proofs, illustrative examples/figures, and supplementary exercises. Further, as an advanced reference guide for experienced researchers and practitioners in mathematics, physics, and engineering, the book addresses in detail a wide range of basic and advanced topics (such as multiwavelets/multiframelets in Sobolev spaces and directional framelets) in wavelet theory, together with systematic mathematical analysis, concrete algorithms, and recent developments in and applications of framelets and wavelets. Lastly, the book can also be used to teach on or study selected special topics in approximation theory, Fourier analysis, applied harmonic analysis, functional analysis, and wavelet-based signal/image processing.%
+    }
+    \field{booktitle}{Framelets and Wavelets : Algorithms, Analysis, and Applications}
+    \field{edition}{1st ed. 2017.}
+    \field{isbn}{3-319-68530-9}
+    \field{series}{Applied and Numerical Harmonic Analysis}
+    \field{title}{Framelets and Wavelets : Algorithms, Analysis, and Applications}
+    \list{location}{1}{%
+      {Cham}%
+    }
+    \field{year}{2017}
+  \endentry
+
+  \entry{szeliski2022computer}{book}{}{}
+    \name{author}{1}{}{%
+      {{hash=SR}{%
+         family={Szeliski},
+         familyi={S\bibinitperiod},
+         given={Richard},
+         giveni={R\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {Springer}%
+    }
+    \strng{namehash}{SR1}
+    \strng{fullhash}{SR1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{labelyear}{2022}
+    \field{labeldatesource}{}
+    \field{sortinit}{S}
+    \field{sortinithash}{S}
+    \verb{doi}
+    \verb 10.1007/978-3-030-34372-9
+    \endverb
+    \field{edition}{2nd}
+    \field{isbn}{978-3-030-34372-9}
+    \field{series}{Texts in Computer Science}
+    \field{title}{Computer Vision: Algorithms and Applications}
+    \list{location}{1}{%
+      {Cham}%
+    }
+    \field{year}{2022}
+  \endentry
+
   \entry{trefethen2019approximation}{book}{}{}
     \name{author}{1}{}{%
       {{hash=TLN}{%
