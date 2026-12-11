@@ -17,15 +17,15 @@ f = [0,1,0;1,-4,1;0,1,0];
 chebyshev_nodes = 1;
 full_kron = 0;
 im_size = size(gr_scaled,1);
-n_basis = 8;
-tile_size = 64;
+n_basis = 4;
+tile_size = 16;
 down_sample_rate = 1;
 down_sample_size = im_size / down_sample_rate;
 
 down_sample_image = gr_scaled(1:down_sample_rate:im_size,1:down_sample_rate:im_size);
 tile_x = down_sample_size/tile_size;
 N = tile_size;
-x = linspace(0,1,N);
+x = linspace(0,1,N-1);
 
 N_f = max(tile_size/2,tile_x);
 f = bincoeff( N_f,0:N_f-1);
@@ -45,11 +45,12 @@ X_2 = zeros(N,n_basis);
 %x = cos(theta);
 for j=1:n_basis
   X_1(:,j) = chebyshev(j-1,x);
-  X_2(:,j) = chebyshev(j-1,x);
+  X_2(:,j) = chebyshev(n_basis-j,x);
 end
 X_1(:,1) = X_1(:,1)/sqrt(N);
 X_1(:,2:end) = X_1(:,2:end)/sqrt(N/2);
-
+X_2(:,end) = X_2(:,end)/sqrt(N);
+X_2(:,1:end-1) = X_2(:,1:end-1)/sqrt(N/2);
 P = eye(tile_size/2);
 P = [P,P;P,flip(P)];
 tiles = reshape(down_sample_image, tile_size,tile_x,tile_size,tile_x);
@@ -73,7 +74,7 @@ imfits_0 = reshape(imfits_0,im_size/down_sample_rate,im_size/down_sample_rate);
 %montage([resize(imfits_0,size(filtered)),filtered],'DisplayRange',[]);
 %fig = figure('Units', 'inches', 'Position', [1, 1, 10, 5.2], 'Color', 'w');
 %set(fig, 'PaperPositionMode', 'auto');
-%montage([down_sample_image,imfits_0],'DisplayRange',[]);
+montage([down_sample_image,imfits_0],'DisplayRange',[]);
 %title(sprintf("Down Sampled Image Rate %d \n Tile Size %d Chebyshev deg %d ",...
 %down_sample_rate,tile_size,n_basis));
 %print(fig,sprintf('figures/down_sampled_image_%s_rate_%d.png',name,down_sample_rate'),'-dpng',...

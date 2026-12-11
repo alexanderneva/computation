@@ -159,7 +159,7 @@
   \begin{block}{Definition}
     Let $z\in\mathbb{T}$, $p\in\Z_{\geq 0}$ and $x\in[-1,1]$. The $p$-th Chebyshev polynomial \footcite{trefethen2019approximation} is the real part of the function $z^p$ 
     \[
-      T_p(x) = \frac{1}{2}(z^p+z^{-p})= \cos(n\theta)
+      T_p(x) = \frac{1}{2}(z^p+z^{-p})= \cos(p\theta)
     \] where 
     \[
       x = \frac{1}{2}(z+z^{-1}) = \cos(\theta),\qquad\theta = \arccos(x)
@@ -179,7 +179,7 @@
     For $n\in\Z_{\geq 0}$, the \textit{Chebyshev nodes} are defined as the zeros of $T_p(x)$
     \begin{align*}
       0=T_p(x)&=\cos(p\theta)\\
-      \implies& n\theta = \frac{(2k+1)\pi}{2},\qquad x_k:=\frac{(2k+1)\pi}{2},\quad k=0,\dots,p-1.
+      \implies& n\theta = \frac{(2k+1)\pi}{2},\qquad x_k:=\frac{(2k+1)\pi}{2p},\quad k=0,\dots,p-1.
     \end{align*}
   \end{block}
   \begin{block}{Orthogonality w.r.t Discrete Inner Product}

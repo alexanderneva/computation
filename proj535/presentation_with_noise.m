@@ -1,16 +1,39 @@
+pkg load image;
+pkg load signal;
 %name = '4.2.03';
-%name = 'boat.512'
+%name = 'boat.512';
 name = 'house';
 im = imread(sprintf('misc/%s.tiff',name));
-gr = rgb2gray(im);
-%gr = im;
+if (strcmp(name,'boat.512'))
+  gr = im;
+else
+  gr = rgb2gray(im);
+end
+gr_clean = gr;
+gr_clean = double(gr_clean);
+
 gr_scaled = 2*double(gr)/255.-1;
+
+%%Adding Gaussian noise at level alpha
+add_noise=1;
+alpha = 0.125;
+rng(23);
+if add_noise ==1
+  noise = alpha.*randn(size(gr_scaled));
+  gr_scaled = gr_scaled + noise;
+  noise_energy = norm(noise,'fro');
+else
+  alpha =0;
+  noise_energy = 0;
+end
+
 gr_rescaled = (255/2).*(gr_scaled+1);
 
 
 n_basis = 8;
 tile_size = 8;
-tile_x = size(gr,1)/tile_size;
+[tile_x,tile_y] = size(gr_scaled);
+tile_x = tile_x./tile_size;
 N = tile_size;
 x = linspace(0,1,N);
 
@@ -41,17 +64,19 @@ for i=1:tile_x
   end
 end
 
+fits = (255/2).*(fits+1);
 fig = figure('Units', 'inches', 'Position', [1, 1, 10, 5.2], 'Color', 'w');
 set(fig, 'PaperPositionMode', 'auto');
 
 fits = permute(fits,[1 3 2 4]);
 fits = reshape(fits,512,512);
-montage([gr_scaled,fits],"DisplayRange",[]);
-title(sprintf('Image %s \n Deg: %d Tile Size: %d',name,n_basis, tile_size));
-print(fig, sprintf('presentation/figures/%s_d%d_t%d.png',name,n_basis,tile_size)...
+montage([gr_clean,gr_rescaled,fits],"DisplayRange",[]);
+title(sprintf('Image %s \n Deg: %d Tile Size: %d \n Noise: %d Level: %d',...
+name,n_basis, tile_size,add_noise,alpha));
+print(fig, sprintf('presentation/figures/report_%s_d%d_t%d_noise_%d_alpha%d.png',name,...
+n_basis,tile_size,add_noise,alpha)...
 ,'-dpng','-r300');
 
-fits = (255/2).*(fits+1);
 
 
 c_norms = zeros(0,tile_x^2);
@@ -60,11 +85,23 @@ for i=1:tile_x^2;
 end
 
 disp(sprintf('Image %s',name));
-disp(sprintf('Image norm per tile size %d',norm(gr_rescaled,'fro')./(tile_x^2)));
+disp(sprintf('Image norm per tile size %d',norm(gr_clean,'fro')./(tile_x^2)));
 disp(sprintf('Average c norm across tiles \n %d',mean(c_norms)))
+
+disp(fprintf('Noise energy per tile^2 %d',noise_energy./tile_x^2));
 disp('MSE and PSNR')
-[mse, ps]= psnr(fits,gr_rescaled);
+[mse, ps]= psnr(fits,gr_clean);
 mse
 ps
 disp('R square')
-rsquare(fits,gr_rescaled)
+rsquare(fits,gr_clean)
+
+noise_energy
+
+disp(sprintf('c norm per square tile tiles \n %d',sum(c_norms(:))/tile_x))
+
+
+norm(reshape(cs,8*64,8*64),'fro')
+norm(reshape(cs,8*64,8*64),'fro') / tile_x
+norm(reshape(cs,8*64,8*64),'fro') / tile_x^2
+

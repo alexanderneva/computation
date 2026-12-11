@@ -1,0 +1,158 @@
+\documentclass[12pt]{article}
+\usepackage[colorlinks]{hyperref}
+\usepackage{xcolor,float}
+\usepackage{listings}
+\lstset{breaklines=true}
+\definecolor{matlabblue}{HTML}{EAF3F8}
+\definecolor{matlabgrey}{HTML}{4A5568}
+\lstdefinestyle{matlab}{
+    language=octave,
+    backgroundcolor=\color{matlabblue},
+    basicstyle=\ttfamily\scriptsize,
+    keywordstyle=\color{matlabgrey}\bfseries,
+    commentstyle=\itshape\color{gray},
+    showstringspaces=false,
+    frame=single,
+    numbers=left,
+    numberstyle=\tiny,
+    tabsize=2
+}
+\input{preamble.tex}
+\title{Math 535: Final Project Report}
+\author{Alexander Shulhan}
+\date{December 8, 2026}
+\begin{document}
+\maketitle
+
+
+\begin{abstract}
+  The report examines the effect of relaxing the $8\times 8$ block size of \cite{125072} and uses least squares Chebyshev polynomials of degree $p<\tau$ to loosen the DCT-II convention. We report the $R^2$, MSE, PSNR as well as average coefficient energy of our fit.
+\end{abstract}
+\section{Introduction}
+\section{Chebyshev Polynomials}
+
+\begin{definition}\label{def:one}
+    Let $z\in\mathbb{T}$, $p\in\Z_{\geq 0}$ and $x\in[-1,1]$. The $p$-th Chebyshev polynomial \cite{trefethen2019approximation} is the real part of the function $z^p$ 
+    \[
+      T_p(x) = \frac{1}{2}(z^p+z^{-p})= \cos(p\theta)
+    \] where 
+    \[
+      x = \frac{1}{2}(z+z^{-1}) = \cos(\theta),\qquad\theta = \arccos(x)
+    \]
+  \end{definition}
+
+  \begin{property}{Three Term Recurrence}
+    \[      T_0(x)=1, \qquad T_1(x)=x,\qquad T_{p+1}(x) = 2xT_{p}(x) - T_{p-1}(x)
+    \]
+    \begin{proof}
+      By \autoref{def:one}, multiplying $z+z^{-1}$ and $z^{p}+z^{-p}$ gives 
+      \begin{align*}
+	xT_p(x) &= \frac{(z+z^{-1})}{2}\frac{(z^p+z^{-p})}{2}\\
+		&=\frac{1}{2}\left(\frac{(z^{p+1}+z^{-(p+1)})}{2}+\frac{(z^{p-1}+z^{-(p-1)})}{2}\right)\\
+		&= \frac{1}{2}\left(T_{p+1}(x) + T_{p-1}(x)\right)\\
+		\implies T_{p+1}(x) = 2xT_p(x)-T_{p-1}(x)
+      \end{align*}
+    \end{proof}
+  \end{property}
+  This recurrence is how we can quickly compute $p$ Chebyshev polynomials on the fly.
+
+\subsection{Chebyshev Nodes}
+For $N\in\Z_{\geq 0}$, the \textit{Chebyshev nodes} are defined as the zeros of $T_N(x)$. Let $\theta = \arccos(x),~x\in[-1,1]$, then
+    \begin{align*}
+      0=T_N(x)&=\cos(N\theta)\\
+      \implies N\theta &= \frac{(2k+1)\pi}{2} \\ 
+      \implies \theta &= \frac{(2k+1)\pi}{2N}\\
+      \implies x &=\cos\left(\frac{(2k+1)\pi}{2N}\right). 
+    \end{align*}
+    where $k=0,\dots,p-1$. This provides us with a grid of points
+    \[
+      \Delta_p:=\left\{ x_k ~:~ x_k = \cos\left(\frac{(2k+1)\pi}{2N}\right),\quad k=0,\dots,N-1 \right\}
+    \]
+\subsection{Orthogonality w.r.t Discrete Inner Product}
+Let $i,j,N\geq 0$ Let $\Delta_N:=\{x_0,\dots,x_{N-1}\}$ be Chebyshev nodes then \cite{bjorck1996numerical} 
+\begin{equation}\label{eq:orthogonal}
+  \langle T_i,T_j\rangle = \sum_{k=1}^{N-1}T_i(x_k)T_j(x_k)=
+  \begin{cases}
+    0 & i\neq j\\
+    N & i=j=0\\
+    \frac{N}{2} & i=j \geq 1
+  \end{cases}
+\end{equation}
+\begin{proof}
+  In appendeix
+\end{proof}
+\subsection{Normalization of $X$}
+    In the rescaled least squares problem. Let $x:=[x_0,\dots,x_{N-1}]^T,~~x_i\in\Delta_N$, be the vector of Chebyshev nodes. Define $X$ component-wise as
+  \[
+    X_{i,j+1} : = 
+    \begin{cases} 
+      \frac{T_j(x_i)}{\sqrt{N}} & i=0,\dots,N-1,\quad j=0\\
+      \frac{T_j(x_i)}{\sqrt{N/2}} & i=0,\dots,N-1,\quad1\leq j\leq p-1
+    \end{cases}
+  \]
+  Then 
+  \[
+    [X^TX]_{ij} = [\langle T_i,T_j \rangle]=I_p
+  \]
+The normal equations then reduce to
+\[
+  c = X^TXc = X^Tb
+\]
+\section{Results}
+  \begin{table}[ht]
+    \centering
+    \caption{Metric Results}
+    \begin{tabular}{|l|rrrrr|}
+      \hline
+      Image Name & $R^2$ & MSE & PSNR (db) & avg$\|c\|_F$ & $\|B\|_F/\tau^2$\\
+      \hline
+      House ($p=8,\tau=128$) & 0.7226 & 638.5 & 20.079 & 51.07 & 5389.23\\
+      Boat ($p=16,\tau=64$) & 0.9267 & 159.71 & 26.097 & 20.20 & 1102.81\\
+      Mandrill ($p=24,\tau=32$) & 0.95 & 83.959 & 28.89 & 9.8481 & 272.694\\
+      House ($p=\tau=8$) & 1 & 0.000 & 312.86 & 3.395 & 21.0517\\
+      \hline
+    \end{tabular}
+  \centering 
+  \caption{Metric Results (with Noise $\alpha=0.125,\|n\|_F=63.829$)}
+    \begin{tabular}{|l|rrrrrr|}
+      \hline
+      Image Name & $R^2$ & MSE & PSNR (db) & avg$\|c\|_F$ & $\|B\|_F/\tau^2$ & $\|n\|_F/\tau^2$\\
+      \hline
+      House ($p=8,\tau=128$) & 0.7221 & 639.46 & 20.073 & 51.0758 & 5389.23 & 3.9893\\
+      Boat ($p=16,\tau=64$) & 0.9196 & 175.14 & 25.697 & 20.2928 & 1102.81 & 0.99732\\
+      Mandrill ($p=24,\tau=32$) & 0.8740 & 225.53 & 24.599 & 10.3437 & 272.693 & 0.24933\\
+      House ($p=\tau=8$) & 0.8902 & 252.65 & 24.106 & 3.56917& 21.0517 & 0.015583\\
+      \hline
+    \end{tabular}
+  \end{table}
+
+\bibliographystyle{apalike}
+\bibliography{references.bib}
+\appendix
+\section{Proof of Orthogonality}
+\begin{proof} Let $i,j,N \in \Z_{\geq 0}$. Let $\Delta_N$ be the Chebyshev nodes. Applying the definition \autoref{def:one}, gives us
+  \begin{align}
+    \langle T_i,T_j\rangle &= \sum_{k=0}^{N-1}T_i(x_k)T_j(x_k) = \sum_{k=0}^{N-1}\cos\left(i\text{arc}\cos(x_k)\right)\cos\left(j\text{arc}\cos(x_k)\right)\\ 
+			   &= \sum_{k=0}^{N-1}\cos(i\theta_k)\cos(j\theta_k) & (\text{Definition of }\Delta_k)\\
+			   &= \sum_{k=0}^{N-1}\frac{\cos(i\theta_k + j\theta_k)+\cos(i\theta_k-j\theta_k)}{2}\label{eq:trig}
+    \end{align}
+  We examine the cases, $i=j=0, i=j\geq 1$ and $i\neq j$
+  \begin{enumerate}
+    \item When $i=j=0$, \autoref{eq:trig} becomes
+      \[
+	\langle T_0,T_0\rangle=\sum_{k=0}^{N-1}\frac{\cos(0)+\cos(0)}{2}=N
+      \]
+    \item Let $\omega:=e^{\mathbf{i}(\frac{2\pi j}{N})}$ where $\mathbf{i}$ is the imaginary unit. Since $j\geq 1$, observe that $\omega^N=1=\bar{\omega}^N$ are conjugate roots of unity. When $i=j\geq 1$,\autoref{eq:trig} becomes
+      \begin{align*}
+	\langle T_j,T_j\rangle &= \sum_{k=0}^{N-1}\frac{\cos(j\theta_k + j\theta_k)+\cos(j\theta_k-j\theta_k)}{2}\\
+			       &= \frac{1}{2}\sum_{k=0}^{N-1}\cos(2j\theta_k)+\frac{1}{2}\sum_{k=0}^{N-1}\cos(0)\\
+			       &=\frac{1}{2}\sum_{k=0}^{N-1}\cos\left(j\frac{(2k+1)\pi}{N}\right) + \frac{N}{2}&(\text{Definition of }\Delta_N)\\
+			       &=\frac{1}{2}\sum_{k=0}^{N-1}\cos\left(\frac{2\pi jk+j\pi}{N}\right)\\
+			       &=\frac{1}{4}\left(\sum_{k=0}^{N-1} e^{\frac{\mathbf{i}\pi j}{N}}\omega^k+e^{-\frac{\mathbf{i}\pi j}{N}}\bar{\omega}^k\right) & (\text{Definitions of }\cos \&~\omega)\\
+			       &= \frac{1}{4}\left(e^{\frac{\mathbf{i}\pi j}{N}}\sum_{k=0}^{N-1}\omega^k+e^{-\frac{\mathbf{i}\pi j}{N}}\sum_{k=0}^{N-1}\bar{\omega}^k\right)\\
+			       &= \frac{1}{4}e^{\frac{\mathbf{i}\pi j}{N}}\frac{1-\omega^N}{1-\omega}+e^{-\frac{\mathbf{i}\pi j}{N}}\frac{1-\bar{\omega}^N}{1-\bar{\omega}}&(\text{Geometric sum})\\
+      \end{align*}
+  \end{enumerate}
+\end{proof}
+
+\end{document}
