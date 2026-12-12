@@ -1,7 +1,8 @@
-\documentclass[12pt]{article}
+\documentclass[11pt]{article}
 \usepackage[colorlinks]{hyperref}
 \usepackage{xcolor,float}
 \usepackage{listings}
+\usepackage[margin=0.5in]{geometry}
 \lstset{breaklines=true}
 \definecolor{matlabblue}{HTML}{EAF3F8}
 \definecolor{matlabgrey}{HTML}{4A5568}
@@ -29,8 +30,29 @@
   The report examines the effect of relaxing the $8\times 8$ block size of \cite{125072} and uses least squares Chebyshev polynomials of degree $p<\tau$ to loosen the DCT-II convention. We report the $R^2$, MSE, PSNR as well as average coefficient energy of our fit.
 \end{abstract}
 \section{Introduction}
-\section{Chebyshev Polynomials}
+\section{Least Squares}
+\begin{definition}\cite{lawson1995solving} The Least Squares Problem  is as follows: given a response $b\in\R^N$ and data points $X_0,X_1,\dots,X_{p-1}\in\R^{N}$, we seek coefficients $c=[c_0,\dots,c_{p-1}]^T$ such that
+  \begin{equation}\label{eq:squares1}
+    \|b - Xc\|_2^2
+  \end{equation}
+  is minimal. Here $X:=[X_0~|~X_1~|\dots|X_{p-1}]$ is the matrix whose columns are the $X_i$'s.
+\end{definition}
+In terms of the compression problem, $b$ is what we are trying to compress. We look for a clever $X$ in order to obtain a representation $c$ of our signal $b$ in a space of reduced dimension $p<<N$. To minimize \autoref{eq:squares1}, we expand, 
+\begin{align*}
+  \|b-Xc\|_2^2 &= \langle b - Xc, b - Xc \rangle \\ 
+	       &= (b - Xc)^T(b-Xc)\\
+	       &= b^Tb -c^TX^Tb-b^TXc + c^TX^TXc\\
+	       &= b^Tb -2c^TX^Tb + c^TX^TXc & (b^TXc\text{ is scalar})\\
+\end{align*}
+and taking the derivative with respect to $c$ \cite{MAGNUS2024105862} and setting to zero, we find
+\begin{align*}
+0=  \frac{\partial}{\partial c}\|b-Xc\|_2^2 &= \frac{\partial}{\partial c} b^Tb -2c^TX^Tb +c^TX^TXc\\
+					  &= -2X^Tb + 2 X^TXc\\
+					  \implies X^TXc = X^Tb.
+\end{align*}
+These are referred to as the \textit{normal equations}.
 
+\section{Chebyshev Polynomials}
 \begin{definition}\label{def:one}
     Let $z\in\mathbb{T}$, $p\in\Z_{\geq 0}$ and $x\in[-1,1]$. The $p$-th Chebyshev polynomial \cite{trefethen2019approximation} is the real part of the function $z^p$ 
     \[
@@ -45,7 +67,7 @@
     \[      T_0(x)=1, \qquad T_1(x)=x,\qquad T_{p+1}(x) = 2xT_{p}(x) - T_{p-1}(x)
     \]
     \begin{proof}
-      By \autoref{def:one}, multiplying $z+z^{-1}$ and $z^{p}+z^{-p}$ gives 
+      Let $p\in\Z_{\geq0}$, $p\geq 1$. By \ref{def:one}, multiplying $z+z^{-1}$ and $z^{p}+z^{-p}$ gives 
       \begin{align*}
 	xT_p(x) &= \frac{(z+z^{-1})}{2}\frac{(z^p+z^{-p})}{2}\\
 		&=\frac{1}{2}\left(\frac{(z^{p+1}+z^{-(p+1)})}{2}+\frac{(z^{p-1}+z^{-(p-1)})}{2}\right)\\
@@ -130,7 +152,7 @@ The normal equations then reduce to
 \bibliography{references.bib}
 \appendix
 \section{Proof of Orthogonality}
-\begin{proof} Let $i,j,N \in \Z_{\geq 0}$. Let $\Delta_N$ be the Chebyshev nodes. Applying the definition \autoref{def:one}, gives us
+\begin{proof} Let $i,j,N \in \Z_{\geq 0}$. Let $\Delta_N$ be the Chebyshev nodes. Applying the definition \ref{def:one}, gives us
   \begin{align}
     \langle T_i,T_j\rangle &= \sum_{k=0}^{N-1}T_i(x_k)T_j(x_k) = \sum_{k=0}^{N-1}\cos\left(i\text{arc}\cos(x_k)\right)\cos\left(j\text{arc}\cos(x_k)\right)\\ 
 			   &= \sum_{k=0}^{N-1}\cos(i\theta_k)\cos(j\theta_k) & (\text{Definition of }\Delta_k)\\
@@ -142,17 +164,32 @@ The normal equations then reduce to
       \[
 	\langle T_0,T_0\rangle=\sum_{k=0}^{N-1}\frac{\cos(0)+\cos(0)}{2}=N
       \]
-    \item Let $\omega:=e^{\mathbf{i}(\frac{2\pi j}{N})}$ where $\mathbf{i}$ is the imaginary unit. Since $j\geq 1$, observe that $\omega^N=1=\bar{\omega}^N$ are conjugate roots of unity. When $i=j\geq 1$,\autoref{eq:trig} becomes
+    \item Let $\omega:=e^{\mathbf{i}(\frac{2\pi j}{N})}$ where $\mathbf{i}$ is the imaginary unit. Observe that $\omega^N=1=\bar{\omega}^N$ are conjugate roots of unity for all $j\in\Z_{\geq 0}$. When $i=j\geq 1$,\autoref{eq:trig} becomes
       \begin{align*}
 	\langle T_j,T_j\rangle &= \sum_{k=0}^{N-1}\frac{\cos(j\theta_k + j\theta_k)+\cos(j\theta_k-j\theta_k)}{2}\\
 			       &= \frac{1}{2}\sum_{k=0}^{N-1}\cos(2j\theta_k)+\frac{1}{2}\sum_{k=0}^{N-1}\cos(0)\\
 			       &=\frac{1}{2}\sum_{k=0}^{N-1}\cos\left(j\frac{(2k+1)\pi}{N}\right) + \frac{N}{2}&(\text{Definition of }\Delta_N)\\
-			       &=\frac{1}{2}\sum_{k=0}^{N-1}\cos\left(\frac{2\pi jk+j\pi}{N}\right)\\
+\end{align*}
+We simplify the left summand further 
+\begin{align*}
+	\frac{1}{2}\sum_{k=0}^{N-1}\cos\left(j\frac{(2k+1)\pi}{N}\right)		       &=\frac{1}{2}\sum_{k=0}^{N-1}\cos\left(\frac{2\pi jk+j\pi}{N}\right)\\
 			       &=\frac{1}{4}\left(\sum_{k=0}^{N-1} e^{\frac{\mathbf{i}\pi j}{N}}\omega^k+e^{-\frac{\mathbf{i}\pi j}{N}}\bar{\omega}^k\right) & (\text{Definitions of }\cos \&~\omega)\\
 			       &= \frac{1}{4}\left(e^{\frac{\mathbf{i}\pi j}{N}}\sum_{k=0}^{N-1}\omega^k+e^{-\frac{\mathbf{i}\pi j}{N}}\sum_{k=0}^{N-1}\bar{\omega}^k\right)\\
-			       &= \frac{1}{4}e^{\frac{\mathbf{i}\pi j}{N}}\frac{1-\omega^N}{1-\omega}+e^{-\frac{\mathbf{i}\pi j}{N}}\frac{1-\bar{\omega}^N}{1-\bar{\omega}}&(\text{Geometric sum})\\
-      \end{align*}
+			       &= \frac{1}{4}\left(e^{\frac{\mathbf{i}\pi j}{N}}\frac{1-\omega^N}{1-\omega}+e^{-\frac{\mathbf{i}\pi j}{N}}\frac{1-\bar{\omega}^N}{1-\bar{\omega}}\right)&(\text{Geometric sum})\\
+			       &= 0 & (\omega^N=\bar{\omega}^N=1)
+\end{align*}
+Therefore, 
+\[
+  \langle T_i,T_j\rangle = \frac{N}{2},\quad i=j\geq 1
+\]
+\item When $i\neq j$, let $\omega_1:= e^{\frac{\pi(i+j)}{N}}$, and $\omega_2:=e^{\frac{\pi(i-j)}{N}}$. We substitute these and $\theta_k$ into \autoref{eq:trig}.
+  \begin{align*}
+    \sum_{k=0}^{N-1}\frac{\cos(i\theta_k + j\theta_k)+\cos(i\theta_k-j\theta_k)}{2} = \frac{1}{2}\sum_{k=0}^{N-1}\cos\left(\frac{(i+j)(2k+1)\pi}{2N}\right) + \cos\left(\frac{(i-j)(2k+1)\pi}{2N}\right)\\
+										     = \frac{1}{4}\sum_{k=0}^{N-1}e^{\mathbf{i}\frac{(i+j)\pi}{2N}}e^{\mathbf{i}\frac{\pi(i+j)k}{N}}+e^{-\mathbf{i}\frac{(i+j)\pi}{2N}}e^{-\mathbf{i}\frac{\pi(i+j)k}{N}}+
+										    e^{\mathbf{i}\frac{(i-j)\pi}{2N}}e^{\mathbf{i}\frac{\pi(i-j)k}{N}} + e^{-\mathbf{i}\frac{(i-j)\pi}{2N}}e^{-\mathbf{i}\frac{\pi(i-j)k}{N}}\\
+										    =\frac{1}{4}\sum_{k=0}^{N-1}e^{\frac{\mathbf{i}(i+j)\pi}{N}}\omega_1^{k}+e^{-\mathbf{i}\frac{(i+j)\pi}{N}}\bar{\omega_1}^k+
+										  e^{\mathbf{i}\frac{(i-j)\pi}{N}}\omega_2^k+e^{-\mathbf{i}\frac{(i-j)\pi}{N}}\bar{\omega_2}^k
+  \end{align*}
   \end{enumerate}
 \end{proof}
-
 \end{document}
