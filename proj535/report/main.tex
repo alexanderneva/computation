@@ -1,4 +1,4 @@
-\documentclass[11pt]{article}
+\documentclass[12pt]{article}
 \usepackage[colorlinks]{hyperref}
 \usepackage{xcolor,float}
 \usepackage{listings}
@@ -31,7 +31,7 @@
 \end{abstract}
 \section{Introduction}
 \section{Least Squares}
-\begin{definition}\cite{lawson1995solving} The Least Squares Problem  is as follows: given a response $b\in\R^N$ and data points $X_0,X_1,\dots,X_{p-1}\in\R^{N}$, we seek coefficients $c=[c_0,\dots,c_{p-1}]^T$ such that
+\begin{definition}\cite{lawson1995solving} The Least Squares Problem  is as follows: given a response $b\in\R^N$ and linearly independent data points $X_0,X_1,\dots,X_{p-1}\in\R^{N}$, we seek coefficients $c=[c_0,\dots,c_{p-1}]^T$ such that
   \begin{equation}\label{eq:squares1}
     \|b - Xc\|_2^2
   \end{equation}
@@ -120,6 +120,8 @@ The normal equations then reduce to
 \[
   c = X^TXc = X^Tb
 \]
+\begin{property} The polynomials $T_0,\dots,T_{p-1}$ are linearly independent on $\Delta_N$.
+\end{property}
 \section{Results}
   \begin{table}[ht]
     \centering
@@ -155,7 +157,7 @@ The normal equations then reduce to
 \begin{proof} Let $i,j,N \in \Z_{\geq 0}$. Let $\Delta_N$ be the Chebyshev nodes. Applying the definition \ref{def:one}, gives us
   \begin{align}
     \langle T_i,T_j\rangle &= \sum_{k=0}^{N-1}T_i(x_k)T_j(x_k) = \sum_{k=0}^{N-1}\cos\left(i\text{arc}\cos(x_k)\right)\cos\left(j\text{arc}\cos(x_k)\right)\\ 
-			   &= \sum_{k=0}^{N-1}\cos(i\theta_k)\cos(j\theta_k) & (\text{Definition of }\Delta_k)\\
+			   &= \sum_{k=0}^{N-1}\cos(i\theta_k)\cos(j\theta_k) & (\text{Definition of }\Delta_k)\label{eq:trig2}\\
 			   &= \sum_{k=0}^{N-1}\frac{\cos(i\theta_k + j\theta_k)+\cos(i\theta_k-j\theta_k)}{2}\label{eq:trig}
     \end{align}
   We examine the cases, $i=j=0, i=j\geq 1$ and $i\neq j$
@@ -182,14 +184,30 @@ Therefore,
 \[
   \langle T_i,T_j\rangle = \frac{N}{2},\quad i=j\geq 1
 \]
-\item When $i\neq j$, let $\omega_1:= e^{\frac{\pi(i+j)}{N}}$, and $\omega_2:=e^{\frac{\pi(i-j)}{N}}$. We substitute these and $\theta_k$ into \autoref{eq:trig}.
+\item When $i\neq j$, let $r = i+j$ and $s=i-j$, $\omega_r := e^{\mathbf{i}\frac{r\pi}{N}}$, and $\omega_s := e^{\mathbf{i}\frac{s\pi}{N}}$.  We substitute these and $\theta_k$ into \autoref{eq:trig2} after applying the complex form of $\cos(\cdot)$
   \begin{align*}
-    \sum_{k=0}^{N-1}\frac{\cos(i\theta_k + j\theta_k)+\cos(i\theta_k-j\theta_k)}{2} = \frac{1}{2}\sum_{k=0}^{N-1}\cos\left(\frac{(i+j)(2k+1)\pi}{2N}\right) + \cos\left(\frac{(i-j)(2k+1)\pi}{2N}\right)\\
-										     = \frac{1}{4}\sum_{k=0}^{N-1}e^{\mathbf{i}\frac{(i+j)\pi}{2N}}e^{\mathbf{i}\frac{\pi(i+j)k}{N}}+e^{-\mathbf{i}\frac{(i+j)\pi}{2N}}e^{-\mathbf{i}\frac{\pi(i+j)k}{N}}+
-										    e^{\mathbf{i}\frac{(i-j)\pi}{2N}}e^{\mathbf{i}\frac{\pi(i-j)k}{N}} + e^{-\mathbf{i}\frac{(i-j)\pi}{2N}}e^{-\mathbf{i}\frac{\pi(i-j)k}{N}}\\
-										    =\frac{1}{4}\sum_{k=0}^{N-1}e^{\frac{\mathbf{i}(i+j)\pi}{N}}\omega_1^{k}+e^{-\mathbf{i}\frac{(i+j)\pi}{N}}\bar{\omega_1}^k+
-										  e^{\mathbf{i}\frac{(i-j)\pi}{N}}\omega_2^k+e^{-\mathbf{i}\frac{(i-j)\pi}{N}}\bar{\omega_2}^k
+    \langle T_i,T_j \rangle&=\sum_{k=0}^{N-1}\cos(i\theta_k)\cos(j\theta_k)\\
+			   &=\frac{1}{4} \sum_{k=0}^{N-1}(e^{\mathbf{i}i\theta_k}+e^{-\mathbf{i}i\theta_k})(e^{\mathbf{i}j\theta_k}+e^{\mathbf{i}j\theta_k})\\
+			   &=\frac{1}{4}\sum_{k=0}^{N-1}e^{\mathbf{i}r\theta_k}+e^{-\im r\theta_k}+e^{\mathbf{i}s\theta_k}+e^{-\im s\theta_k}
   \end{align*}
-  \end{enumerate}
+
+We reduce one summand. The other summand follows similarly.
+
+\begin{align}
+  \sum_{k=0}^{N-1}e^{\im\frac{(2k+1)\pi r}{2N}}+e^{-\im\frac{(2k+1)\pi r}{2N}}&= e^{\im\frac{r\pi}{2N}}\sum_{k=0}^{N-1}\omega_r^k+e^{-\im\frac{r\pi}{2N}}\sum_{k=0}^{N-1}\bar{\omega_r}^k\\
+									  &=e^{\im\frac{r\pi}{2N}}\frac{1-\omega_r^N}{1-\omega_r}+e^{\im\frac{-r\pi}{2N}}\frac{1-\bar{\omega_r}^N}{1-\bar{\omega_r}}\label{eq:reduction}
+\end{align}
+From the definition of $\omega_r$ and Euler's formula, we have 
+\[
+  \omega_r^N = e^{\im r\pi}=(-1)^r = e^{-\im r\pi}=\bar{\omega_r}^N
+\]
+Thus, \autoref{eq:reduction} becomes
+\begin{align*}
+  &(1-(-1)^r)\left(e^{\im\frac{r\pi}{2N}}\frac{1}{1-\omega_r}+e^{-\im\frac{r\pi}{2N}}\frac{1}{1-\bar{\omega_r}}\right)\\
+  &=(1-(-1)^r)\left( e^{\im \frac{r\pi}{2N}}\frac{1}{1-e^{\im\frac{r\pi}{N}}}+e^{-\im \frac{r\pi}{2N}}\frac{1}{1-e^{-\im\frac{r\pi}{N}}}\right)\\
+  &= (1-(-1)^r)\left( \frac{1}{e^{-\im\frac{r\pi}{2N}}-e^{\im\frac{r\pi}{2N}}}+ \frac{1}{e^{\im\frac{r\pi}{2N}}-e^{-\im\frac{r\pi}{2N}}}\right)\\
+  &=0
+\end{align*}
+\end{enumerate}
 \end{proof}
 \end{document}
