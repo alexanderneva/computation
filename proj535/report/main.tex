@@ -52,6 +52,60 @@ and taking the derivative with respect to $c$ \cite{MAGNUS2024105862} and settin
 \end{align*}
 These are referred to as the \textit{normal equations}.
 
+In the case of image processing \cite{pratt1991digital}, we are dealing with a multiple-column regression approximation of an image. We restrict ourselves to square images ($M=N$) for this report.
+\begin{definition}\textbf{Image Regression}
+ For an image $B\in \R^{N\times N}$, given a design matrix $X \in \R^{N\times p}$ of full rank, we seek a matrix of coefficients $C$ such that 
+ \begin{equation}\label{eq:imagels}
+   \|B - XCX^T\|_{F}^2
+ \end{equation}
+ is minimal.
+\end{definition}
+We will employ some facts about kronecker products and the $\text{vec}$ operation in solving the image least squares problem \cite{golub2013matrix,frameworks,bjorck1996numerical}. For matrices $B \in \R^{N \times N}$, and $C \in \R^{M \times M}$
+\begin{enumerate}   \item 
+  \begin{equation}\label{eq:transpose}
+  (B\otimes C)^T = B^T \otimes C^T\end{equation}
+  \item if $B_0 \in \R^{M \times R}$ and $C_0 \in \R^{N \times S}$
+    \begin{equation}\label{eq:multiply}
+      (B\otimes C)(B_0 \otimes C_0)= BB_0 \otimes CC_0
+    \end{equation}
+  \item If $C\in \R^{p\times p}$, $X\in\R^{N \times p}$
+    \begin{align}\label{eq:vectorize}
+      &\text{vec}(B)=(X \otimes X)\text{vec}(C) \\
+      \iff & B = X^TCX
+    \end{align}
+    where $\text{vec}$ is the operation of stacking columns
+    \[
+      \text{vec}(X)=\begin{bmatrix}
+X(:,1)\\
+\vdots\\
+X(:,p)
+      \end{bmatrix}.
+    \]
+\end{enumerate}
+\begin{property}
+  For an image $B\in\R^{N\times N}$, given a left orthogonal design matrix $X\in\R^{N\times p}$, the least squares estimator $C\in\R^{p\times p}$ is given by
+  \begin{equation}
+    C = X^TBX
+  \end{equation}
+  \begin{proof} Let $C\in\R^{p\times p}$. Let $b:=\text{vec}(B)\in\R^{N^2\times 1}$ and $c:=\text{vec}(C)\in\R^{p^2\times1}$. We apply \autoref{eq:vectorize} to \autoref{eq:imagels}. 
+    \begin{align*}
+      \|B - XCX^T\|_{F}^2 &= \|b-(X\otimes X)c\|^2\\
+			  &= (b - (X \otimes X)c)^T(b - (X \otimes X)c)\\
+			  &= b^Tb-c^T(X\otimes X)^Tb-b^T(X\otimes X)c + c^T(X\otimes X)^T(X \otimes X)c\\
+			  &= b^Tb-c^T(X^T\otimes X^T)b - b^T(X\otimes X)c + c^T(X^T\otimes X^T)(X\otimes X)c & (\text{\autoref{eq:transpose}})\\
+			  &= b^Tb -2c^T(X^T\otimes X^T)b+c^T(X^TX\otimes X^TX)c\\
+			  & (b^T(X\otimes X)c\text{ scalar and \autoref{eq:multiply}})\\
+			  &= b^Tb-2c^T(X^T\otimes X^T)b+c^T(I_p\otimes I_p)c&(X^TX=I_p)\\
+			  &= b^T-2c^T(X^T\otimes X^T)b+c^Tc &(I_p\otimes I_p = I_{p^2})\\
+    \end{align*}
+    Differentiating with respect to $c$ \cite{MAGNUS2024105862} and setting our function to 0 gives
+\begin{align*}
+  0 = \frac{\partial}{\partial c}\|B-XCX^T\|_F^2&= -2(X^T\otimes X^T)b +2c\\
+					\implies	&c = (X^T\otimes X^T)b\\
+					\iff &C = X^TBX &&(\text{\autoref{eq:vectorize}})
+\end{align*}
+\end{proof}
+\end{property}
 \section{Chebyshev Polynomials}
 \begin{definition}\label{def:one}
     Let $z\in\mathbb{T}$, $p\in\Z_{\geq 0}$ and $x\in[-1,1]$. The $p$-th Chebyshev polynomial \cite{trefethen2019approximation} is the real part of the function $z^p$ 
