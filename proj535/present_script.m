@@ -1,3 +1,5 @@
+pkg load image;
+pkg load signal;
 %name = '4.2.03';
 %name = 'boat.512'
 name = 'house';

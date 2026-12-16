@@ -27,10 +27,10 @@
 
 
 \begin{abstract}
-  The report examines the effect of relaxing the $8\times 8$ block size of \cite{125072} and uses least squares Chebyshev polynomials of degree $p$ less than the tile to loosen the DCT-II convention. We simply compare the original image with reconstructed image under certain values of $p$ and tile sizes. We report the $R^2$, MSE, PSNR as well as average coefficient energy of our fit with and without noise. A proof of the orthogonal tensor product design matrix is provided. In the appendix, the orthogonality of the Chebyshev polynomials evaluated on the Chebyshev nodes is provided.
+  The report examines the effect of relaxing the $8\times 8$ block size of \cite{125072} and uses least squares Chebyshev polynomials of degree $p$ less than the tile to loosen the DCT-II convention. We simply compare the original image with reconstructed image under certain values of $p$ and tile sizes. We report the $R^2$, MSE, PSNR as well as average coefficient energy of our fit with and without noise. A proof of the orthogonal tensor product design matrix is provided. In the appendix, the orthogonality of the Chebyshev polynomials evaluated on the Chebyshev nodes is provided as well as comments about the code, the image results and cursory experimental results.
 \end{abstract}
 \section{Introduction}
-We live in an increasingly digitized world. As a result, transform-based methods for data science garner more and more interest. The problem of compression \cite{10.1145/3772726.3772857} is important in transmission of data across vast networks. Many codices have been developed for image \cite{rfc2083}, audio \cite{valin2013high,rfc9639} and video data \cite{han2021technical}.  This report covers an abbreviation of the \textit{transformation}  used in JPEG \cite{125072,pennebaker1992jpeg,RABBANI20023}. We explore varying the block size from $8 \times 8$, in conjunction with using an abbreviated form of the DCT-II \cite{rao1990discrete,britanak2007discrete} with Chebyshev polynomials.
+We live in an increasingly digitized world. As a result, transform-based methods for data science garner more and more interest. The problem of compression \cite{10.1145/3772726.3772857} is important in transmission of data across vast networks. Many codices have been developed for image \cite{rfc2083}, audio \cite{valin2013high,rfc9639} and video data \cite{han2021technical}.  This report covers an abbreviation of the \textit{transformation}  used in JPEG \cite{125072,pennebaker1992jpeg,RABBANI20023}. We explore varying the block size from $8 \times 8$, in conjunction with using an abbreviated form of the DCT-II \cite{rao1990discrete,britanak2007discrete} with Chebyshev polynomials. Modern approaches try learning compression \cite{rippel2017realtimeadaptiveimagecompression,deletang2024language}.
 \section{Least Squares}
 \begin{definition}\cite{lawson1995solving} The Least Squares Problem  is as follows: given a response $b\in\R^N$ and linearly independent data points $X_0,X_1,\dots,X_{p-1}\in\R^{N}$, we seek coefficients $c=[c_0,\dots,c_{p-1}]^T$ such that
   \begin{equation}\label{eq:squares1}
@@ -183,15 +183,15 @@ Combining \autoref{lem:imagesq} with the left-orthogonal matrix $X\in\R^{N\times
 
 For an image $B\in\R^{512 \times 512}$, our approach was to fix a tile size $\tau$ and degree $p$ such that $\tau = 2^l,~~9\geq l \geq \log_2(p)$. The given image is blocked as $B=[\mathbf{T}_{ij}],~~0\leq i,j \leq 512/\tau$, tiles $\mathbf{T}_{ij}$ of size $\tau \times \tau$. The Chebyshev design matrix $X\in\R^{\tau\times p}$ is formed, each column polynomial being evaluated at $\tau$ grid points. By \autoref{eq:imagels}, the forward transformation is applied
 \[
-  C_{ij}=X^T\mathbf{T_{ij}}X
+  C_{ij}=X^T\mathbf{T}_{ij}X
 \]
-These $(512/\tau)^2$ coefficient matrices $C_{ij}$ are stored in a tensor for Frobenius norm calculation. The approximate image $\hat{B}$ is then reconstructed from the $C_{ij}$'s by the backward transformation
+These $(512/\tau)^2$ coefficient matrices $C_{ij}$ are stored in a tensor for Frobenius norm calculation. The approximate image $\hat{B}$ is then reconstructed from the $\mathbf{C}_{ij}$'s by the backward transformation
 \[
-  \hat{\mathbf{B}}_{ij} = XC_{ij}X^T.
+  \hat{\mathbf{B}}_{ij} = X\mathbf{C}_{ij}X^T.
 \]
-We calculated the $R^2$, MSE, PSNR, average $\|C_{ij}\|_F$ and $\|B\|_F/\tau^2$. The results are reported in $\autoref{tab:results}$ for decreasing $\tau/p$ ratio across the images, House, Boat (\texttt{boat.512}), and the Mandrill (\texttt{4.2.03}).
+We calculated the $R^2$, MSE, PSNR, average $\|\mathbf{C}_{ij}\|_F$ and $\|B\|_F/\tau^2$. The results are reported in $\autoref{tab:results}$ for decreasing $\tau/p$ ratio across the images, House, Boat (\texttt{boat.512}), and the Mandrill (\texttt{4.2.03}).
 \section{Results and Discussion}
-\begin{table}[ht]
+\begin{table}[H]
     \centering
     \caption{Metric Results}
     \label{tab:results}
@@ -220,7 +220,13 @@ We calculated the $R^2$, MSE, PSNR, average $\|C_{ij}\|_F$ and $\|B\|_F/\tau^2$.
   \end{table}
   As expected, $\tau=p=8$ yields a clean representation of the input image. As we increase $\tau/p$, we notice our fit going down, and our PSNR going down. The case of noise is interesting in that we do not notice a marked increase in the $\text{avg}\|c\|_F$ value in the presence of noise. We could hyposthesize that the transformation is robust to noise. Some of our image results are reported in \autoref{sec:images}.
 \section{Limitations and Future Work}
-Evidently, there are artifacts in the reconstruction. The glaring one is the that that borders of tiles are visible in reconstructions \autoref{fig:house},\autoref{fig:boat},\autoref{fig:downsample}.
+\subsection{Limitations}
+Evidently, there are artifacts in the reconstruction. The glaring one is the that that borders of tiles are visible in reconstructions \autoref{fig:house}, \autoref{fig:boat}, \autoref{fig:housenoise}, \autoref{fig:downsample}. As $\tau/p$ gets closer to 1, and $512/\tau$ is sufficiently large, say $8 \times 8$, the lines become less apparent. Another limitation is that we are sequentially tiling and fitting. In future work we could advantage of  \emph{filter bank} structure and \emph{multiresolution anlysis} \cite{binhan}, where we process our image in parallel. 
+\subsection{Future Work}
+We experimented with \emph{downsampling}. An example is given in \autoref{sec:code}. We attempted \emph{post-processing} to get rid of the seams, trying to take advantage of the \texttt{circshift} operator on the rows and columns around the tile edge locations. The result is given in \autoref{sec:code}. 
+In future work, we would like to try overlapping tiles such as in \cite{valin2013high} the CELT (Constrained Energy Lapped Transformation) which employs the MDCT (Modified Discrete Cosine Transform) to connect discontinuities. We would try this with Lapped Chebyshevs and and explore other polynomial use cases. Linear predictive methods employed in this paper would be of interest too, seeing as how the tile boundaries are highly correlated.
+We also would experiment with \emph{equality-constrained} least squares as outlined in \cite{bjorck1996numerical,golub2013matrix} where we enforce equality of the tile boundaries and solve a KKT (Karush-Kuhn-Tucker) system.
+\newpage
 \bibliographystyle{apalike}
 \bibliography{references.bib}
 \appendix
@@ -247,12 +253,23 @@ Evidently, there are artifacts in the reconstruction. The glaring one is the tha
   \begin{figure}[H]
     \includegraphics[width=\textwidth]{figures/report_house_d8_t128_noise_1_alpha0.125.png}
     \caption{$\tau/p=16$ with noise}
+    \label{fig:housenoise}
     \includegraphics[width=\textwidth]{figures/report_boat.512_d16_t64_noise_1_alpha0.125.png}
   \end{figure}
   \begin{figure}[H]
     \includegraphics[width=\textwidth]{figures/report_4.2.03_d24_t32_noise_1_alpha0.125.png}
+    \caption{$\tau/p=4/3$ with noise}
   \end{figure}
-  \section{Code Enhancements}\label{sec:code} In \texttt{chebyshev\_design.m} \autoref{eq:design} and \autoref{lem:recurrence} is coded in a \texttt{for} loop to avoid excessive recursive branching. This allowed us to compute high degree Chebyshev approximations faster. When we discovered that \href{https://www.mathworks.com/products/matlab.html}{MATLAB} derives \emph{column-major} ordering from BLAS and LAPACK\cite{lawson1979basic,anderson1999lapack}, we changed our for loops in \texttt{chebyshev\_design.m} and \texttt{compress\_image.m} to index through \texttt{rows} in the inner loop before \texttt{columns}, yielding faster results. A full $512\times 512$ approximation is given in \autoref{fig:full}.
+  \section{Code}\label{sec:code}
+  \subsection{File Descriptions}
+  \begin{enumerate}
+    \item \texttt{chebyshev\_design.m} $(N,p)$ Make Chebyshev grid of size $N$ and form design matrix $X$ of size $N\times p$.A
+    \item \texttt{compress\_image.m} Given an image, degree $p$, and tile size $\tau$, return the reconstructed $\hat{\mathbf{B}}$ and coefficient tensor $\mathbf{C}$.
+    \item \texttt{present\_script.m} Script used to generate images for the presentation. Written before the first two programs were written. The metrics are calculated by uncommenting each image and are output to the console. \texttt{rsquare.m,psnr.m} are functions for those metrics.
+    \item \texttt{presentation\_with\_noise.m} Script written after the presentation adding noise to the images. Metrics are output to console in a similar fashion.
+    \item \texttt{overlap.m,post\_postprocessing.m} Script used to experiment with downsampling and post-process filtering.
+  \end{enumerate}
+  \subsection{Enhancements} In \texttt{chebyshev\_design.m} \autoref{eq:design} and \autoref{lem:recurrence} is coded in a \texttt{for} loop to avoid excessive recursive branching. This allowed us to compute high degree Chebyshev approximations faster. When we discovered that \href{https://www.mathworks.com/products/matlab.html}{MATLAB} derives \emph{column-major} ordering from BLAS and LAPACK \cite{lawson1979basic,anderson1999lapack}, we changed our for loops in \texttt{chebyshev\_design.m} and \texttt{compress\_image.m} to index through \texttt{rows} in the inner loop before \texttt{columns}, yielding faster results. A full $512\times 512$ approximation is given in \autoref{fig:full}.
 \begin{figure}[H]
 \includegraphics[width=\textwidth]{figures/4.2.03_D512_T512_DR1.png}
   \caption{$\tau/p=1$ Full tile size}
@@ -260,6 +277,10 @@ Evidently, there are artifacts in the reconstruction. The glaring one is the tha
   \includegraphics[width=\textwidth]{figures/4.2.03_D4_T16_DR8.png}
   \caption{$\tau/p=0.5$, Downsample experiment}
   \label{fig:downsample}
+\end{figure}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/house_post_process_offset_5_D8_T32.png}
 \end{figure}
 \section{Proof of Orthogonality}\label{sec:orthogonality}
 \begin{proof} Let $i,j,N \in \Z_{\geq 0}$. Let $\Delta_N$ be the Chebyshev nodes. Applying \autoref{def:one}, gives us

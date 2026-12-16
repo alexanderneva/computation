@@ -1,3 +1,4 @@
+pkg load image;
 name = '4.2.03';
 %name = 'house';
 im = imread(sprintf('misc/%s.tiff',name));
