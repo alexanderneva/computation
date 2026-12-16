@@ -4,24 +4,10 @@
 \usepackage{listings}
 \usepackage[margin=0.5in]{geometry}
 \lstset{breaklines=true}
-\definecolor{matlabblue}{HTML}{EAF3F8}
-\definecolor{matlabgrey}{HTML}{4A5568}
-\lstdefinestyle{matlab}{
-    language=octave,
-    backgroundcolor=\color{matlabblue},
-    basicstyle=\ttfamily\scriptsize,
-    keywordstyle=\color{matlabgrey}\bfseries,
-    commentstyle=\itshape\color{gray},
-    showstringspaces=false,
-    frame=single,
-    numbers=left,
-    numberstyle=\tiny,
-    tabsize=2
-}
 \input{preamble.tex}
 \title{Math 535: Final Project Report}
 \author{Alexander Shulhan}
-\date{December 8, 2026}
+\date{December 15, 2026}
 \begin{document}
 \maketitle
 
@@ -255,6 +241,7 @@ We also would experiment with \emph{equality-constrained} least squares as outli
     \caption{$\tau/p=16$ with noise}
     \label{fig:housenoise}
     \includegraphics[width=\textwidth]{figures/report_boat.512_d16_t64_noise_1_alpha0.125.png}
+    \caption{$\tau/p = 4$ with noise}
   \end{figure}
   \begin{figure}[H]
     \includegraphics[width=\textwidth]{figures/report_4.2.03_d24_t32_noise_1_alpha0.125.png}
@@ -281,6 +268,7 @@ We also would experiment with \emph{equality-constrained} least squares as outli
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{figures/house_post_process_offset_5_D8_T32.png}
+  \caption{$\tau/p = 4$, post-process experiment}
 \end{figure}
 \section{Proof of Orthogonality}\label{sec:orthogonality}
 \begin{proof} Let $i,j,N \in \Z_{\geq 0}$. Let $\Delta_N$ be the Chebyshev nodes. Applying \autoref{def:one}, gives us
