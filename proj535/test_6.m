@@ -23,19 +23,15 @@ B_clean = B_clean + 128;
 
 tile_x = H / tile_size;
 slices = zeros(H,W);
-offset = 0;
+offset = 5;
 fil = fspecial("gaussian",[tile_size tile_size],1.5);
 for i=1:tile_x
    slices(:,tile_size*(i-1)+1:i*tile_size)= imfilter(circshift(B_clean,[0,1-tile_size*(i-1)+offset])(:,1:tile_size),fil,"symmetric");
    slices(tile_size*(i-1)+1:i*tile_size,:)= imfilter(circshift(B_clean,[1-tile_size*(i-1)+offset,0])(1:tile_size,:),fil,"symmetric");
 end
-%slices = flipud(slices);
-%for i=1:tile_x
-%   slices(:,tile_size*(i-1)+1:i*tile_size)= imfilter(circshift(slices,[0,1-tile_size*(i-1)+5])(:,1:tile_size),fil,"symmetric");
-%   slices(tile_size*(i-1)+1:i*tile_size,:)= imfilter(circshift(slices,[1-tile_size*(i-1)+5,0])(1:tile_size,:),fil,"symmetric");
-%end
 
-%slices = flipud(slices);
 imshow(slices,[])
+imwrite(slices,sprintf('figures/%s_post_process_offset_%d_D%d_T%d.png',name,...
+offset));
 
 

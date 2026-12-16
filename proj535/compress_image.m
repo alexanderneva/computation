@@ -1,4 +1,4 @@
-%%% Return coefficients of compressed image, assuming image is scaled to [-1,1]
+%%% Return coefficients of compressed image, as well as reassembled tile fits
 function [B,cs] = compress_image (img, n_basis, tile_size)
   [H,W] = size(img);
   tile_x = H/tile_size;
@@ -18,7 +18,6 @@ function [B,cs] = compress_image (img, n_basis, tile_size)
       imfits_0(:,:,i,j) = fit;
     end
   end
-
   imfits_0 = permute(imfits_0,[1 3 2 4]);
   B = reshape(imfits_0,H,W);
 end
