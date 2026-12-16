@@ -27,7 +27,7 @@
 
 
 \begin{abstract}
-  The report examines the effect of relaxing the $8\times 8$ block size of \cite{125072} and uses least squares Chebyshev polynomials of degree $p<\tau$ to loosen the DCT-II convention. We report the $R^2$, MSE, PSNR as well as average coefficient energy of our fit.
+  The report examines the effect of relaxing the $8\times 8$ block size of \cite{125072} and uses least squares Chebyshev polynomials of degree $p$ less than the tile to loosen the DCT-II convention. We simply compare the original image with reconstructed image under certain values of $p$ and tile sizes. We report the $R^2$, MSE, PSNR as well as average coefficient energy of our fit with and without noise. A proof of the orthogonal tensor product design matrix is provided. In the appendix, the orthogonality of the Chebyshev polynomials evaluated on the Chebyshev nodes is provided.
 \end{abstract}
 \section{Introduction}
 \section{Least Squares}
@@ -52,7 +52,7 @@ and taking the derivative with respect to $c$ \cite{MAGNUS2024105862} and settin
 \end{align*}
 These are referred to as the \textit{normal equations}.
 
-In the case of image processing \cite{pratt1991digital}, we are dealing with a multiple-column regression approximation of an image. We restrict ourselves to square images ($M=N$) for this report.
+In the case of image processing \cite{pratt1991digital}, we are dealing with a multiple-column regression approximation of an image. We restrict ourselves to square images ($M=N$).
 \begin{definition}\textbf{Image Regression}
  For an image $B\in \R^{N\times N}$, given a design matrix $X \in \R^{N\times p}$ of full rank, we seek a matrix of coefficients $C$ such that 
  \begin{equation}\label{eq:imagels}
@@ -82,14 +82,14 @@ X(:,p)
       \end{bmatrix}.
     \]
 \end{enumerate}
-\begin{property}
+\begin{lemma}\label{lem:imagesq}
   For an image $B\in\R^{N\times N}$, given a left orthogonal design matrix $X\in\R^{N\times p}$, the least squares estimator $C\in\R^{p\times p}$ is given by
   \begin{equation}
     C = X^TBX
   \end{equation}
   \begin{proof} Let $C\in\R^{p\times p}$. Let $b:=\text{vec}(B)\in\R^{N^2\times 1}$ and $c:=\text{vec}(C)\in\R^{p^2\times1}$. We apply \autoref{eq:vectorize} to \autoref{eq:imagels}. 
     \begin{align*}
-      \|B - XCX^T\|_{F}^2 &= \|b-(X\otimes X)c\|^2\\
+      \|B - XCX^T\|_{F}^2 &= \|b-(X\otimes X)c\|_2^2\\
 			  &= (b - (X \otimes X)c)^T(b - (X \otimes X)c)\\
 			  &= b^Tb-c^T(X\otimes X)^Tb-b^T(X\otimes X)c + c^T(X\otimes X)^T(X \otimes X)c\\
 			  &= b^Tb-c^T(X^T\otimes X^T)b - b^T(X\otimes X)c + c^T(X^T\otimes X^T)(X\otimes X)c & (\text{\autoref{eq:transpose}})\\
@@ -105,23 +105,23 @@ X(:,p)
 					\iff &C = X^TBX &&(\text{\autoref{eq:vectorize}})
 \end{align*}
 \end{proof}
-\end{property}
+\end{lemma}
 \section{Chebyshev Polynomials}
 \begin{definition}\label{def:one}
     Let $z\in\mathbb{T}$, $p\in\Z_{\geq 0}$ and $x\in[-1,1]$. The $p$-th Chebyshev polynomial \cite{trefethen2019approximation} is the real part of the function $z^p$ 
     \[
-      T_p(x) = \frac{1}{2}(z^p+z^{-p})= \cos(p\theta)
+      T_p(\theta) = \frac{1}{2}(z^p+z^{-p})= \cos(p\theta)
     \] where 
     \[
       x = \frac{1}{2}(z+z^{-1}) = \cos(\theta),\qquad\theta = \arccos(x)
     \]
   \end{definition}
 
-  \begin{property}{Three Term Recurrence}
+  \begin{lemma}{Three Term Recurrence}
     \[      T_0(x)=1, \qquad T_1(x)=x,\qquad T_{p+1}(x) = 2xT_{p}(x) - T_{p-1}(x)
     \]
     \begin{proof}
-      Let $p\in\Z_{\geq0}$, $p\geq 1$. By \ref{def:one}, multiplying $z+z^{-1}$ and $z^{p}+z^{-p}$ gives 
+      Let $p\in\Z_{\geq0}$. By \ref{def:one}, multiplying $z+z^{-1}$ and $z^{p}+z^{-p}$ gives 
       \begin{align*}
 	xT_p(x) &= \frac{(z+z^{-1})}{2}\frac{(z^p+z^{-p})}{2}\\
 		&=\frac{1}{2}\left(\frac{(z^{p+1}+z^{-(p+1)})}{2}+\frac{(z^{p-1}+z^{-(p-1)})}{2}\right)\\
@@ -129,7 +129,7 @@ X(:,p)
 		\implies T_{p+1}(x) = 2xT_p(x)-T_{p-1}(x)
       \end{align*}
     \end{proof}
-  \end{property}
+  \end{lemma}
   This recurrence is how we can quickly compute $p$ Chebyshev polynomials on the fly.
 
 \subsection{Chebyshev Nodes}
@@ -142,7 +142,7 @@ For $N\in\Z_{\geq 0}$, the \textit{Chebyshev nodes} are defined as the zeros of 
     \end{align*}
     where $k=0,\dots,p-1$. This provides us with a grid of points
     \[
-      \Delta_p:=\left\{ x_k ~:~ x_k = \cos\left(\frac{(2k+1)\pi}{2N}\right),\quad k=0,\dots,N-1 \right\}
+      \Delta_N:=\left\{ x_k ~:~ x_k = \cos\left(\frac{(2k+1)\pi}{2N}\right),\quad k=0,\dots,N-1 \right\}
     \]
 \subsection{Orthogonality w.r.t Discrete Inner Product}
 Let $i,j,N\geq 0$ Let $\Delta_N:=\{x_0,\dots,x_{N-1}\}$ be Chebyshev nodes then \cite{bjorck1996numerical} 
@@ -154,11 +154,9 @@ Let $i,j,N\geq 0$ Let $\Delta_N:=\{x_0,\dots,x_{N-1}\}$ be Chebyshev nodes then 
     \frac{N}{2} & i=j \geq 1
   \end{cases}
 \end{equation}
-\begin{proof}
-  In appendeix
-\end{proof}
+For the proof see \autoref{sec:orthogonality}
 \subsection{Normalization of $X$}
-    In the rescaled least squares problem. Let $x:=[x_0,\dots,x_{N-1}]^T,~~x_i\in\Delta_N$, be the vector of Chebyshev nodes. Define $X$ component-wise as
+    In the least squares problem, let $x:=[x_0,\dots,x_{N-1}]^T,~~x_i\in\Delta_N$, be the vector of Chebyshev nodes. Define $X$ component-wise as
   \[
     X_{i,j+1} : = 
     \begin{cases} 
@@ -174,12 +172,28 @@ The normal equations then reduce to
 \[
   c = X^TXc = X^Tb
 \]
-\begin{property} The polynomials $T_0,\dots,T_{p-1}$ are linearly independent on $\Delta_N$.
-\end{property}
-\section{Results}
-  \begin{table}[ht]
+\begin{corollary} The polynomials $T_0,\dots,T_{p-1}$ are linearly independent on $\Delta_N$, i.e. $X$ is full rank.
+\end{corollary}
+For a discussion of how the Chebyshev polynomials approximate the DCT-II, a direct argument is provided in \cite{1672377}.
+\section{Experimental Design}
+Combining \autoref{lem:imagesq} with the left-orthogonal matrix $X\in\R^{N\times p}$ of Chebyshev polynomials evaluted on $\Delta_N$, we seek to perform least squares estimation of a given image $B\in\R^{N\times N}$. We sourced images from  
+\cite{uscSipiMisc}. For this study, we regressed only on grayscale images. These images are standardized at $512\times 512$. Experiments were performed in \href{https://octave.org/}{GNU Octave}. The code can be found at the \href{https://github.com/alexanderneva/computation/tree/main/proj535}{repository}.
+
+For an image $B\in\R^{512 \times 512}$, our approach was to fix a tile size and degree $p$ such that $\tau = 2^l,~~9\geq l \geq \log_2(p)$. The given image is blocked as $B=[\mathbf{T}_{ij}],~~0\leq i,j \leq 512/\tau$ blocks of size $\tau \times \tau$. The Chebyshev design matrix is formed $X\in\R^{\tau\times p}$ By \autoref{eq:imagels}, the forward transformation is applied
+\[
+  C_{ij}=X^T\mathbf{T_{ij}}X
+\]
+These $(512/\tau)^2$ coefficient matrices $C_{ij}$ are stored in a tensor for Frobenius norm calculation. The approximate image $\hat{B}$ is then reconstructed from the $C_{ij}$'s by the backward transformation
+\[
+  \hat{\mathbf{B}}_{ij} = XC_{ij}X^T
+\]
+We calculated the $R^2$, MSE, PSNR, average $\|C_{ij}\|_F$ and $\|B\|_F/\tau^2$. The results are reported in $\autoref{tab:results}$ for decreasing $\tau/p$ ratio across the images, House, Boat (\texttt{boat.512}), and the Mandrill (\texttt{4.2.03}).
+\section{Results and Discussion}
+Metric results are given in \autoref{tab:results}.
+\begin{table}[ht]
     \centering
     \caption{Metric Results}
+    \label{tab:results}
     \begin{tabular}{|l|rrrrr|}
       \hline
       Image Name & $R^2$ & MSE & PSNR (db) & avg$\|c\|_F$ & $\|B\|_F/\tau^2$\\
@@ -203,15 +217,34 @@ The normal equations then reduce to
       \hline
     \end{tabular}
   \end{table}
-
+  As expected, $\tau=p=8$ yields a clean representation of the input image. As we increase $\tau/p$, we notice our fit going down, and our PSNR going down. The case of noise is interesting in that we do not notice a marked increase in the $\text{avg}\|c\|_F$ value in the presence of noise. We could hyposthesize that the transformation is robust to noise. Some of our image results are reported in \autoref{sec:images}.
 \bibliographystyle{apalike}
 \bibliography{references.bib}
+\section{Limitations and Future Work}
 \appendix
-\section{Proof of Orthogonality}
+\section{Images}\label{sec:images}
+  \begin{figure}
+    \includegraphics[width=\textwidth]{figures/house_d8_t128.png}
+    \caption{$\tau/p = 16$}
+    \label{fig:house}
+    \includegraphics[width=\textwidth]{figures/boat.512_d16_t64.png}
+    \label{fig:boat}
+    \caption{$\tau/p = 4$}
+  \end{figure}
+  \begin{figure}
+    \centering
+    \includegraphics[width=\textwidth]{figures/4.2.03_d24_t32.png}
+    \caption{$\tau/p= 4/3$}
+    \label{fig:mandrill}
+    \includegraphics[width=\textwidth]{figures/house_d8_t8.png}
+    \caption{$\tau/p=1$, $8\times 8$ like JPEG}
+    \label{fig:housejpeg}  
+  \end{figure}
+\section{Proof of Orthogonality}\label{sec:orthogonality}
 \begin{proof} Let $i,j,N \in \Z_{\geq 0}$. Let $\Delta_N$ be the Chebyshev nodes. Applying the definition \ref{def:one}, gives us
   \begin{align}
     \langle T_i,T_j\rangle &= \sum_{k=0}^{N-1}T_i(x_k)T_j(x_k) = \sum_{k=0}^{N-1}\cos\left(i\text{arc}\cos(x_k)\right)\cos\left(j\text{arc}\cos(x_k)\right)\\ 
-			   &= \sum_{k=0}^{N-1}\cos(i\theta_k)\cos(j\theta_k) & (\text{Definition of }\Delta_k)\label{eq:trig2}\\
+			   &= \sum_{k=0}^{N-1}\cos(i\theta_k)\cos(j\theta_k) & (\text{Definition of }\Delta_N)\label{eq:trig2}\\
 			   &= \sum_{k=0}^{N-1}\frac{\cos(i\theta_k + j\theta_k)+\cos(i\theta_k-j\theta_k)}{2}\label{eq:trig}
     \end{align}
   We examine the cases, $i=j=0, i=j\geq 1$ and $i\neq j$

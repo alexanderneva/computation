@@ -17,8 +17,8 @@ f = [0,1,0;1,-4,1;0,1,0];
 chebyshev_nodes = 1;
 full_kron = 0;
 im_size = size(gr_scaled,1);
-n_basis = 4;
-tile_size = 16;
+n_basis = 8;
+tile_size = 32;
 down_sample_rate = 2;
 down_sample_size = im_size / down_sample_rate;
 gr_scaled_clean = gr_scaled;
@@ -59,14 +59,13 @@ P = [P,P;P,flip(P)];
 tiles = reshape(down_sample_image, tile_size,tile_x,tile_size,tile_x);
 tiles = permute(tiles,[1 3 2 4]);
 imfits_0 = zeros(N,N,tile_x,tile_x);
-for i=1:tile_x
-  for j=1:tile_x
+for j=1:tile_x
+  for i=1:tile_x
     c = (X_1)'*tiles(:,:,i,j)*(X_1);
     fit = (X_1)*c*(X_1)';
     imfits_0(:,:,i,j) = fit;
   end
 end
-
 imfits_0 = permute(imfits_0,[1 3 2 4]);
 imfits_0 = reshape(imfits_0,im_size/down_sample_rate,im_size/down_sample_rate);
 montage([down_sample_image,imfits_0],'DisplayRange',[]);

@@ -8,9 +8,8 @@ gr_scaled = double(gr) - 128;
 gr_scaled_clean = gr_scaled;
 
 
-n_basis = 4;
-tile_size = 16;
-
+n_basis = 8;
+tile_size = 32;
 
 
 [B_clean,cs_clean] = compress_image(gr_scaled_clean, n_basis, tile_size);

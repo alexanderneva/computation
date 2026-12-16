@@ -8,10 +8,10 @@ function [B,cs] = compress_image (img, n_basis, tile_size)
   tiles = permute(tiles,[1 3 2 4]);
   B = tiles;
   imfits_0 = zeros(N,N,tile_x,tile_x);
-  cs = zeros(n_basis,n_basis,tile_x,tile_x);
+  cs = zeros(n_basis,n_basis,tile_x*tile_x);
 
-  for i=1:tile_x
-    for j=1:tile_x
+  for j=1:tile_x
+    for i=1:tile_x
       c = X'*tiles(:,:,i,j)*X;
       cs(:,:,i + (j - 1) * tile_x) = c;
       fit = X*c*X';
