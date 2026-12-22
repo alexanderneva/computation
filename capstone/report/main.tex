@@ -183,7 +183,7 @@ We calculated the $R^2$, MSE, PSNR, average $\|\mathbf{C}_{ij}\|_F$ and $\|B\|_F
     \label{tab:results}
     \begin{tabular}{|l|r|r|r|r|r|}
       \hline
-      Image Name & $R^2$ & MSE & PSNR (db) & avg$\|C\|^2_F/p^2$ (db) & $\|B\|^2_F/\nu\tau^2$ (db)\\
+    Image Name & $R^2$ & MSE & PSNR (db) & avg$\|C\|^2_F/p^2$ ($\log_{10}$) & $\|B\|^2_F/\nu\tau^2$ ($\log_{10}$)\\
       \hline
       House ($p=8,\tau=128$) & 0.72256 & 638.47 & 20.079 & 7.0565 & 9.2692\\
       Boat ($p=16,\tau=64$) & 0.92670 & 159.71 & 26.097 & 6.3161 & 8.9682\\
@@ -195,7 +195,7 @@ We calculated the $R^2$, MSE, PSNR, average $\|\mathbf{C}_{ij}\|_F$ and $\|B\|_F
   \caption{Metric Results (with Noise $\alpha=0.125,\|n\|_F=63.829$)}
     \begin{tabular}{|l|r|r|r|r|r|r|}
       \hline
-      Image Name & $R^2$ & MSE  & PSNR (db) & avg$\|c\|_F/p^2$ & $\|B\|_F/\nu\tau^2$ & $\|n\|^2_F/\nu\tau^2$\\
+      Image Name & $R^2$ & MSE  & PSNR (db) & avg$\|c\|_F/p^2$ & $\|B\|_F/\nu\tau^2$ & $\|n\|^2_F/\nu$\\
       \hline
       House ($p=8,\tau=128$) & 0.61127 & 894.58 & 18.615 & 7.2259 & 9.26923 & 7.2316\\
       Boat ($p=16,\tau=64$) & 0.80904 & 416.05 & 21.939 & 6.3781 & 8.9682 & 6.9305\\
