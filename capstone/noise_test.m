@@ -31,8 +31,8 @@ end
 
 
 
-n_basis = 8;
-tile_size = 16;
+n_basis = 16;
+tile_size = 128;
 tile_x = N / tile_size;
 
 [fits,cs] = compress_image(gr_scaled,n_basis,tile_size);
@@ -67,7 +67,7 @@ for i=1:tile_x^2;
   c_norms(i) = norm(cs(:,:,i),'fro').^2;
 end
 
-%gr_clean_energy = gr_clean(:)'*gr_clean(:)
+gr_clean_energy = gr_clean(:)'*gr_clean(:)
 disp(sprintf('Image %s',name));
 disp('MSE and PSNR')
 [mse, ps]= psnr(fits,gr_clean);
@@ -77,8 +77,8 @@ disp('R square')
 rsquare(fits,gr_clean)
 disp(sprintf('Image Energy per tile %d',log10(gr_clean_energy./tile_x)));
 disp(sprintf('Average c energy across tiles \n %d',log10(mean(c_norms))))
-disp(sprintf('Decibel c energy per degree p^2 \n %d',log10(sum(c_norms(:))/n_basis^2)))
-disp(fprintf('Decibel Noise energy per tile %d',log10(noise_energy./tile_x)));
+disp(sprintf('log10 c energy per degree p^2 \n %d',log10(sum(c_norms(:))/n_basis^2)))
+disp(fprintf('log10 Noise energy per tile %d',log10(noise_energy./tile_x)));
 
 disp(fprintf('Energy Compaction Ratio %d',sum(c_norms(:)/gr_clean_energy) ));
 
