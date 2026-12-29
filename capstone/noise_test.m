@@ -29,13 +29,13 @@ else
   noise_energy = 0;
 end
 
-
+masked = 0;
+filtered = 1;
 
 n_basis = 16;
-tile_size = 128;
+tile_size = 64;
 tile_x = N / tile_size;
-
-[fits,cs] = compress_image(gr_scaled,n_basis,tile_size);
+[fits,cs] = compress_image(gr_scaled,n_basis,tile_size,masked,filtered);
 %imfit = zeros(size(fits));
 %for i=1:tile_x
 %  for j=1:tile_x
@@ -54,10 +54,10 @@ set(fig, 'PaperPositionMode', 'auto');
 %fits = permute(fits,[1 3 2 4]);
 %fits = reshape(fits,512,512);
 montage([gr_clean,gr_scaled,fits],"DisplayRange",[]);
-title(sprintf('Image %s \n Deg: %d Tile Size: %d \n Noise: %d Level: %d',...
-name,n_basis, tile_size,add_noise,alpha));
-print(fig, sprintf('figures/report_%s_d%d_t%d_noise_%d_alpha%d.png',name,...
-n_basis,tile_size,add_noise,alpha)...
+title(sprintf('Image %s \n Deg: %d Tile Size: %d \n Noise: %d Level: %d Masked: %d Filtered: %d',...
+name,n_basis, tile_size,add_noise,alpha,masked,filtered));
+print(fig, sprintf('figures/report_%s_d%d_t%d_noise_%d_alpha%d_masked_%d_filterd_%d.png',...
+name,n_basis,tile_size,add_noise,alpha,masked,filtered)...
 ,'-dpng','-r300');
 
 

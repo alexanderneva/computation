@@ -1,30 +1,18 @@
-N=16;
-k=0:N-1';
-x = cos(pi*(2*k+1)/(2*N));
-%x = linspace(-1,1,N);
-[U,V] = meshgrid(x);
-M = zeros(N,N,2);
-M(:,:,1)=U;
-M(:,:,2)=V;
-field = zeros(N);
+N=64;
+n_basis = 8;
+
 %test = M(1:25:end,1:25:end,:);
-rs = [1,0.5,0.25];
-%rs=[1];
+%rs = [1,0.5,0.25];
+%srs = [1,0.5,0.25];
+rs=[1];
 %rs = [0.25,0.5,1];
-for id = 1:length(rs)
-  r=rs(id);
+field = give_circle(rs,N);
 
-for j=1:N
-  for i=1:N
-    field(i,j)=field(i,j)+(-1)^(id-1)*(circle(r,reshape(M(i,j,:),2,1),[(1-r);(1-r)])+...
-    circle(r,reshape(M(i,j,:),2,1),[-(1-r);(1-r)])+...
-    circle(r,reshape(M(i,j,:),2,1),[-(1-r);-(1-r)])+...
-    circle(r,reshape(M(i,j,:),2,1),[(1-r);-(1-r)]))/(4/2^(id-1));
-    %disp(1-r)
-  endfor
-end
-end
-
-sampler = chebyshev_mask(N)
-mask = sampler'*sampler
-imshow([field,mask,field.*mask])
+sampler = chebyshev_hist_mask(N);
+mask = sampler'*sampler;
+bell = 1/16*[1,3,3,1]'*[1,3,3,1];
+cubic_b = 1/64 * [1,4,6,4,1]'*[1,4,6,4,1];
+%imshow(field(1:32,31:end))
+X = chebyshev_design(N,n_basis);
+C = X'*(field.*mask)*X;
+imshow([field,field.*mask;X*C*X',filter2(bell,X*C*X',"same")])

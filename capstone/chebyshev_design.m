@@ -13,8 +13,6 @@ function X = chebyshev_design (N,n_basis);
   end
   X(:,1) = X(:,1)/sqrt(N);
   X(:,2:end) = X(:,2:end)/sqrt(N/2);
-  for j=1:n_basis
-  X(:,j)=X(:,j).*window(x);
 end
 end
 
