@@ -6,7 +6,7 @@ function y= bilerp(A)
     y(:,j) = linerp_line(A(:,j));
   endfor
   for i=1:H
-    y(i,:) = linerp_line(A(i,:));
+    y(i,:) = linerp_line(y(i,:));
   endfor
 end
 
