@@ -2,12 +2,12 @@ data = csvread('development/data/leleccum.csv');
 %periodogram(data);
 data_mean = mean(data);
 var(data);
-factor = 6;
+factor = 8;
+p = 5;
 t = linspace(1,numel(data),numel(data))';
 ts = t(1:factor:end);
 segment = floor(numel(data)/factor);
 N = segment;
-p = 8;
 basis = zeros(N,p);
 k = 0:N-1;
 x = linspace(-1,1,N);
@@ -29,14 +29,15 @@ for j=1:p
 end
 
 hold on;
+plot(t,datadc,'Linewidth',0.1);
 cs = zeros(factor,p);
 for i=1:factor
- today = dataday(:,i);
+ today = dataday(:,i).*window(tnodes,0.5)';
  c = basis \ today;
  cs(i,:)=c;
  fit = basis*c;
- plot(tday(:,i),today);
- plot(tday(:,i),fit);
+ %plot(tday(:,i),today);
+ plot(tday(:,i),fit,'LineWidth',1);
 end
 %hold off;
 %hold on;

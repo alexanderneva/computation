@@ -1,5 +1,9 @@
-function y = affine(N,t)
-  %% map [-1,1] to [1,N]
-  y = (N+1)/2 +t*(N-1)/2;
+function y = affine(I,J,t)
+  %% map [a,b] to [c,d]
+  a = I(1);
+  b = I(end);
+  c = J(1);
+  d = J(end);
+  y = (d-c)/(b-a)*t  + (b*c-a*d)/(b-a);
 end
 
