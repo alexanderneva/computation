@@ -1,11 +1,11 @@
 %%% Return coefficients of compressed image, as well as reassembled tile fits
 function [B,cs] = compress_image (img, n_basis, tile_size,masked,filtered)
   [H,W] = size(img);
-  if masked==1
-    mask_1 = chebyshev_hist_mask(H);
-    mask_2 = mask_1'*mask_1;
-    img = img.*mask_2;
-  endif
+  %if masked==1
+  %  mask_1 = chebyshev_hist_mask(H);
+  %  mask_2 = mask_1'*mask_1;
+  %  img = img.*mask_2;
+  %endif
   tile_x = H/tile_size;
   N = tile_size;
   X = chebyshev_design(N,n_basis);
@@ -17,7 +17,7 @@ function [B,cs] = compress_image (img, n_basis, tile_size,masked,filtered)
   circle_mask =give_circle(1,N);
   for j=1:tile_x
     for i=1:tile_x
-      c = X'*(circle_mask.*tiles(:,:,i,j))*X;
+      c = X'*tiles(:,:,i,j)*X;
       cs(:,:,i + (j - 1) * tile_x) = c;
       fit = X*c*X';
       imfits_0(:,:,i,j) = fit;

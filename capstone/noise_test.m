@@ -30,10 +30,10 @@ else
 end
 
 masked = 0;
-filtered = 1;
+filtered = 0;
 
-n_basis = 16;
-tile_size = 64;
+n_basis = 8;
+tile_size = 16;
 tile_x = N / tile_size;
 [fits,cs] = compress_image(gr_scaled,n_basis,tile_size,masked,filtered);
 %imfit = zeros(size(fits));
